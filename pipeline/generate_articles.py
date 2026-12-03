@@ -19,9 +19,10 @@ slug:
 既存のslug（content/articles/<slug>.md が既に存在する）はスキップする。
 
 1回の実行につき最大2記事まで生成する（全リーグを横断し、代表日が古いクラスタから優先）。
-まだ試合が続いているリーグ（scheduled試合が残っている）では、直近のクラスタは今後の
-試合追加でまだ変わる可能性があるため、候補から除外する（シーズン終了済みのリーグは対象外
-にしない）。
+まだ試合が続いているリーグでも、そのまとまりの最終日から2日以内に、予定・日付未定・
+結果待ち（日付が過ぎてもスコアが無い）の試合が残っていなければ、そのまとまりの結果まとめを出す
+（次の節が終わるのを待たない）。最低試合数は2で、3試合未満のまとまりは最終日が実行日から
+21日以内のものに限る（過去分をさかのぼって大量に出さない）。
 
 このスクリプトは pipeline/generate_site.py の直前（.github/workflows/update.yml内）に
 実行する。generate_site.py 側の変更は不要（load_articles/build_articles は既存の仕組み
@@ -42,6 +43,12 @@ MAX_ARTICLES_PER_RUN = 2
 # 次の節までは通常6〜7日以上空くため、この値で概ね正しく分割できる（検証済み）。
 ROUND_GAP_DAYS = 2
 WEEKEND_GAP_DAYS = 2
+
+# 結果まとめを出す条件
+SETTLE_DAYS = 2              # まとまりの最終日からこの日数以内に未消化の試合が残っていれば、まだ出さない
+MIN_CLUSTER_MATCHES = 2      # これ未満の試合数のまとまりは作らない
+SMALL_CLUSTER_MATCHES = 3    # これ未満のまとまりは、最終日が直近のものに限る
+SMALL_CLUSTER_RECENT_DAYS = 21
 
 WEEKDAYS_JP = ["月", "火", "水", "木", "金", "土", "日"]
 
@@ -253,30 +260,62 @@ def build_candidate(league: dict, cluster: list[dict], round_no: int | None,
     }
 
 
-def league_candidates(league: dict) -> list[dict]:
+def cluster_dates(cluster: list[dict]) -> list[date]:
+    return sorted(date.fromisoformat(m["date"]) for m in cluster if m["date"])
+
+
+def is_settled(cluster: list[dict], matches: list[dict], today: date, has_later_cluster: bool) -> bool:
+    """そのまとまりの結果まとめを出してよいか。
+
+    まとまりの期間（初日〜最終日+SETTLE_DAYS）に、予定・結果待ちの試合が残っていなければ出す。
+    日付未定の未消化試合が残っている間は、最終日が直近のまとまりは出さない
+    （古いまとまりは、日付未定の試合が1件残っているだけで出せなくならないようにする）。
+    まとまり自身に日付が無い（関東の日付未確定の節）ときは、後ろに別のまとまりがあれば出す。
+    """
+    unplayed = [m for m in matches if m["status"] != "played" or m.get("home_score") is None]
+    ds = cluster_dates(cluster)
+    if not ds:
+        return has_later_cluster or not unplayed
+    first, last = ds[0], ds[-1]
+    for m in unplayed:
+        if m["date"] is None:
+            if (today - last).days <= SMALL_CLUSTER_RECENT_DAYS:
+                return False
+        elif first <= date.fromisoformat(m["date"]) <= last + timedelta(days=SETTLE_DAYS):
+            return False
+    return True
+
+
+def is_large_enough(cluster: list[dict], today: date) -> bool:
+    n = len(cluster)
+    if n < MIN_CLUSTER_MATCHES:
+        return False
+    if n >= SMALL_CLUSTER_MATCHES:
+        return True
+    ds = cluster_dates(cluster)
+    return bool(ds) and (today - ds[-1]).days <= SMALL_CLUSTER_RECENT_DAYS
+
+
+def league_candidates(league: dict, today: date | None = None) -> list[dict]:
     meta = league["meta"]
     matches = league["matches"]
-    scheduled_remaining = any(m["status"] == "scheduled" for m in matches)
+    today = today or date.today()
     candidates = []
 
     if meta["region"] == "関東":
         clusters = cluster_by_round(matches)
-        if scheduled_remaining and clusters:
-            # 実際にはscheduled=0（関東は現状全試合played）のケースが大半だが、
-            # 将来シーズンで日程が残っている場合に備えたガード。
-            clusters = clusters[:-1]
         for i, c in enumerate(clusters, 1):
             nxt = clusters[i] if i < len(clusters) else None
-            candidates.append(build_candidate(league, c, i, nxt))
+            if is_settled(c, matches, today, nxt is not None) and is_large_enough(c, today):
+                candidates.append(build_candidate(league, c, i, nxt))
     else:
         clusters, undated_count = cluster_by_weekend(matches)
         if undated_count:
             print(f"  [info] {league['code']}: 開催日未確定の試合{undated_count}件は"
                   f"週末クラスタの対象外としてスキップ（エラーにはしない）")
-        if scheduled_remaining and clusters:
-            clusters = clusters[:-1]
-        for c in clusters:
-            candidates.append(build_candidate(league, c, None, None))
+        for i, c in enumerate(clusters):
+            if is_settled(c, matches, today, i + 1 < len(clusters)) and is_large_enough(c, today):
+                candidates.append(build_candidate(league, c, None, None))
 
     return candidates
 
