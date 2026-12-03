@@ -18,6 +18,7 @@ from pathlib import Path
 
 import postprocess
 import related
+import standings_nav
 import tournament
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,6 +49,9 @@ GAKUCHIKA_TEXT = f"{SPORT_NAME}部のガクチカ、書き方テンプレ＆例�
 GAKUCHIKA_DATA_URL = f"https://shukatsu.tunakare.jp/download/gakuchika-template?{UTM_TAIL}gakuchika-data"  # データページの学生向け帯
 
 SHUKATSU_BAND_URL = "https://shukatsu.tunakare.jp/register?utm_source=soccermania&utm_medium=cta&utm_campaign=shukatsu_band"  # 就活相談の登録（記事末尾・チームページ末尾の帯）
+# 順位表ページの「目的別の入口」（2026-12-04）。リンク先は既存の就活相談の帯・協賛の行と同じで utm_campaign だけ変える
+SHUKATSU_ENTRY_URL = SHUKATSU_BAND_URL.replace("utm_campaign=shukatsu_band", "utm_campaign=standings_entry")
+SPONSOR_ENTRY_URL = TUNAKARE_SPONSOR_SEARCH_URL.replace("utm_campaign=sponsor", "utm_campaign=standings_entry")
 
 # ---- お問い合わせ（中立リレーAPI経由・運営元秘匿。メディアSNS統合要件定義_2026-08 §3-1）
 CONTACT_MEDIA_KEY = "soccer"
@@ -466,6 +470,7 @@ TOURNAMENTS = [
      "title": "全日本大学サッカー選手権大会（インカレ）2026 組み合わせ・日程・結果・出場校"},
 ]
 _tournaments = []   # 読み込めた大会（main() で設定）。要素: {"conf":..., "data":...}
+_standings_leagues = []   # 順位表ページを持つリーグ（main() で設定）。ほかのリーグの順位表の一覧に使う
 _team_pages = {}    # チーム名（正規化）→ チームページの相対パス（<リーグ>/clubs/<slug>/）
 
 
@@ -489,12 +494,34 @@ def load_tournaments(leagues):
         NAV_ITEMS.insert(-1, (f'{t["conf"]["id"]}/index.html', t["conf"]["nav"]))
 
 
-def tournament_note(R, code=None):
-    """トップ・リーグトップから全国大会ページへの案内。一部のリーグトップ（related.holdout() の対象）には出さない。"""
-    if not _tournaments or (code and f"/{code}/" in related.holdout()):
+TOURNAMENT_LISTED_DAYS = 14   # 順位表ページの案内は、大会の最終日からこの日数を過ぎたら出さない
+
+
+def _tournament_listed(t, today):
+    """大会の最終日から TOURNAMENT_LISTED_DAYS 日以内か（最終日が分からなければ出す）。"""
+    final = tournament._final(t["data"])
+    if not final or not final.get("date"):
+        return True
+    return (date.fromisoformat(today) - date.fromisoformat(final["date"])).days <= TOURNAMENT_LISTED_DAYS
+
+
+def tournament_note(R, code=None, *, page=None, today=None, position=None):
+    """トップ・リーグトップから全国大会ページへの案内。一部のリーグトップ（related.holdout() の対象）には出さない。
+    page を渡すと、リーグトップの代わりにそのページ（例 "/kansai-1-2026/standings/"）が比較中かを見て、
+    大会の最終日から14日たった大会は出さない（順位表ページ用。today は 'YYYY-MM-DD'）。position を渡すとリンクに data-position を付ける。"""
+    if page:
+        if standings_nav.in_holdout(page, related.holdout()):
+            return ""
+    elif code and f"/{code}/" in related.holdout():
         return ""
-    links = "、".join(f'<a href="{R}{t["conf"]["id"]}/index.html">{escape(t["conf"]["nav"])}の組み合わせ・日程・結果</a>'
-                      for t in _tournaments)
+    items = list(_tournaments)
+    if page:
+        items = [t for t in items if _tournament_listed(t, today or date.today().isoformat())]
+    if not items:
+        return ""
+    pos = f' data-position="{position}"' if position else ""
+    links = "、".join(f'<a href="{R}{t["conf"]["id"]}/index.html"{pos}>{escape(t["conf"]["nav"])}の組み合わせ・日程・結果</a>'
+                      for t in items)
     return f'<p class="note">全国大会の最新情報は{links}で確認できます。</p>'
 
 
@@ -613,6 +640,7 @@ def page(rel, title, body, meta, *, path="", desc="", extra_head="", og_type="we
 </footer>
 {sticky}
 {CTA_VIEW_SCRIPT}
+{standings_nav.NAV_CLICK_SCRIPT}
 </body>
 </html>"""
 
@@ -639,6 +667,9 @@ def pr_link(url, text, event, cta_class="cta", position=None, observe=True):
             f'<span class="pr-badge">PR</span>{escape(text)}</a>')
 
 
+SPONSOR_ROW_LABEL = "ツナカレで協賛募集中の部活を探す"
+
+
 def sponsor_block():
     """チームページの応援ブロック（D2改訂版→2026-09-09 改訂）。全チーム共通の汎用導線を表示する。
 
@@ -650,7 +681,7 @@ def sponsor_block():
     副導線（outline/cta-sub）として残す。企業向け資料DL・協賛・掲載・取材の導線は現状維持。
     """
     parts = ['<section class="sponsor"><h2>この部活を応援する</h2>']
-    parts.append(f'<p>{pr_link(TUNAKARE_SPONSOR_SEARCH_URL, "この部活・競技を応援したい方へ: ツナカレで協賛募集中の部活を探す", "cv_sponsor_click", position="sponsor_block_sponsor")}</p>')
+    parts.append(f'<p>{pr_link(TUNAKARE_SPONSOR_SEARCH_URL, f"この部活・競技を応援したい方へ: {SPONSOR_ROW_LABEL}", "cv_sponsor_click", position="sponsor_block_sponsor")}</p>')
     parts.append(f'<p>{pr_link(GAKUCHIKA_URL, f"この部の学生の方へ: {GAKUCHIKA_TEXT}", "cv_gakuchika_click", position="sponsor_block_gakuchika")}</p>')
     parts.append(f'<p>{pr_link(TUNAKARE_SHUKATSU_URL, "部活と両立できる就活相談もあります（無料・メールで回答）", "cv_shukatsu_click", "cta cta-sub", position="sponsor_block_shukatsu")}</p>')
     parts.append(f'<p>{pr_link(TUNAKARE_BIZ_GUIDE_URL, "体育会学生の採用を検討中の企業の方へ: 体育会学生採用ガイド2026（無料資料）", "cv_guide_click", "cta cta-sub", position="sponsor_block_guide")}</p>')
@@ -687,18 +718,22 @@ def article_cta_band(cta, category="", body=""):
     return band
 
 
+SHUKATSU_BAND_SUB = "体育会の学生のための就活相談です。無料で、メールアドレス・学年・所属の入力だけで始められます。"
+SHUKATSU_BAND_LABEL = "無料で就活相談を始める"
+
+
 def shukatsu_cta_band(position="shukatsu_cta_band"):
     """記事末尾・チームページ末尾に出す、就活相談の登録への導線CTA帯（紺地・白文字）。
     記事ではarticle CTAの直後に常時1つ、チームページでは既存CTA群の後に1つ置く。
     2026-11-15決定: 記事末尾とチームページ末尾の帯は就活相談の登録
     """
     heading = "部活を続けながら、就活も進めたい方へ"
-    sub = "体育会の学生のための就活相談です。無料で、メールアドレス・学年・所属の入力だけで始められます。"
+    sub = SHUKATSU_BAND_SUB
     return (f'<section class="shukatsu-cta-band" data-cta="cv_shukatsu_click" data-position="{position}">'
             '<span class="pr-tag-light">PR</span>'
             f'<p class="shukatsu-cta-band-text"><strong>{escape(heading)}</strong><br>{escape(sub)}</p>'
             f'<a class="cta" href="{escape(SHUKATSU_BAND_URL)}" rel="noopener" '
-            + _gtag_onclick("cv_shukatsu_click", position) + '>無料で就活相談を始める →</a></section>')
+            + _gtag_onclick("cv_shukatsu_click", position) + f'>{SHUKATSU_BAND_LABEL} →</a></section>')
 
 
 def gakuchika_data_band(kind):
@@ -1059,6 +1094,61 @@ LEAGUE_TOP_OVERRIDES = {
 }
 
 
+def standings_nav_blocks(lg, L, today):
+    """順位表ページの回遊ブロック（星取表・直近の結果と次の試合・ほかのリーグ・目的別の入口）。共通部品 standings_nav に
+    このサイトのデータを正規化して渡す。L はこのページから見たリーグ直下。
+    順位表に同じ学校が表記違い（「信州大」「信州大学」）で2行ある場合は、slug が同じ最初の行だけを星取表に使う。"""
+    blocks = []
+    for name, entries in lg["standings"].items():
+        teams, seen = [], set()
+        for e in entries:
+            if e["slug"] in seen:
+                continue
+            seen.add(e["slug"])
+            teams.append({"slug": e["slug"], "name": e["team"], "url": f'{L}clubs/{e["slug"]}/index.html'})
+        if not teams:
+            continue
+        ms = []
+        for m in lg["matches"]:
+            if m["home_slug"] not in seen or m["away_slug"] not in seen:
+                continue
+            status = m["status"] if m["status"] in ("played", "scheduled") else "void"
+            ms.append({"date": m["date"] or None, "home": m["home_slug"], "away": m["away_slug"],
+                       "home_score": m.get("home_score"), "away_score": m.get("away_score"), "status": status,
+                       "url": f'{L}matches/{m["id"]}/index.html', "label": m.get("note") or None})
+        blocks.append({"name": name, "teams": teams, "matches": ms})
+    leagues = [{"label": o["label"], "url": f'{L}../{o["code"]}/standings/index.html',
+                "family": (o["meta"].get("region"), o["meta"].get("group")), "self": o["code"] == lg["code"]}
+               for o in _standings_leagues]
+    shukatsu = (f'<p>{escape(SHUKATSU_BAND_SUB)}</p><p>'
+                + pr_link(SHUKATSU_ENTRY_URL, f"{SHUKATSU_BAND_LABEL} →", "cv_shukatsu_click",
+                          position=standings_nav.POS_ENTRY_SHUKATSU) + '</p>')
+    sponsor = '<p>' + pr_link(SPONSOR_ENTRY_URL, SPONSOR_ROW_LABEL, "cv_sponsor_click",
+                              position=standings_nav.POS_ENTRY_SPONSOR) + '</p>'
+    return standings_nav.standings_blocks(blocks, today=today, schedule_url=f"{L}schedule/index.html",
+                                          leagues=leagues, entry_shukatsu=shukatsu, entry_sponsor=sponsor)
+
+
+def standings_link_missing(body, L):
+    """本文（main の中）に、そのリーグの順位表ページ（L は本文のページから見たリーグ直下）へのリンクが1本も無いか。"""
+    return not re.search(rf'href="{re.escape(L)}standings/(?:index\.html)?"', body)
+
+
+def add_standings_back_link(body, kind, L, path):
+    """試合ページ・チームページの本文から、そのリーグの順位表ページへ戻る道（F）。リンクが既にあれば足さない。
+    比較中のページには足さない。kind は "match" または "team"。"""
+    if standings_nav.in_holdout(path, related.holdout()) or not standings_link_missing(body, L):
+        return body
+    pos = "match_to_standings" if kind == "match" else "team_to_standings"
+    link = f'<p><a href="{L}standings/index.html" data-position="{pos}">順位表を見る →</a></p>'
+    marker = "所属。</p>" if kind == "team" else "</p>"   # チームページは「リーグ名 所属。」の行、試合ページはパンくずの行の直後
+    i = body.find(marker)
+    if i < 0:
+        return link + body
+    i += len(marker)
+    return body[:i] + link + body[i:]
+
+
 def build_league(lg, articles):
     code = lg["code"]
     meta, matches, standings = lg["meta"], lg["matches"], lg["standings"]
@@ -1126,12 +1216,18 @@ def build_league(lg, articles):
                     subnav=sub, page_type="schedule"))
 
     body = f'<h1>順位表</h1><p class="lead">{escape(league_name)}</p>'
+    # 新ブロック（回遊用）は、比較中のページ（holdout）では出さない。期限（holdout.json の until）後は自動で出る
+    nav = None if standings_nav.in_holdout(f"/{code}/standings/", related.holdout()) else standings_nav_blocks(lg, L, today)
+    if nav is not None:
+        body += tournament_note(R, page=f"/{code}/standings/", today=today, position=standings_nav.POS_TOURNAMENT)
     for block, entries in standings.items():
         if entries:
             body += standings_table(block, entries, L)
     body += '<p class="note">※順位・勝ち点は勝ち点3・分け1・敗け0の集計です。関西学生サッカー連盟は公式順位表、関東・東北・北信越は試合結果から編集部が算出した参考値です。公式発表は各連盟の発表をご確認ください。</p>'
     body += system_guide_note(code, R, articles)
     body += lane_note(code, "standings", R)
+    if nav is not None:
+        body += nav["hoshitori"] + nav["recent"] + nav["switch"] + nav["entry"]
     body += gakuchika_data_band("standings")
     body += related_block("standings", league_name, articles, R, lg, body)
     body += contact_cta(R, "standings")
@@ -1201,6 +1297,7 @@ def build_league(lg, articles):
         body += contact_feature_cta(R)
         body += sponsor_block()
         body += shukatsu_cta_band("shukatsu_cta_band_team")
+        body = add_standings_back_link(body, "team", L, f"/{code}/clubs/{slug}/")
         write_page(f"{code}/clubs/{slug}",
                    page(R, f'{name} 試合結果・日程・戦績 | サッカーマニア', body, meta,
                         path=f"{code}/clubs/{slug}/",
@@ -1231,6 +1328,7 @@ def build_league(lg, articles):
         body += gakuchika_data_band("match")
         body += related_block("match", [m["home"], m["away"]], articles, R, lg, body)
         body += contact_cta(R, "match")
+        body = add_standings_back_link(body, "match", L, f"/{code}/matches/{m['id']}/")
         write_page(f"{code}/matches/{m['id']}",
                    page(R, match_headline(m) + f' | {lg["label"]} | サッカーマニア', body, meta,
                         path=f"{code}/matches/{m['id']}/", desc=report[:120], og_type="article",
@@ -1809,6 +1907,14 @@ table.detail td { white-space:normal; }
 .team-list li { margin:.25em 0; break-inside:avoid; }
 
 .sponsor p { margin:.5em 0; }
+.standings-entry-row { margin:.8rem 0; }
+.standings-entry-row p { margin:.3rem 0; }
+.hoshitori-table td { text-align:center; line-height:1.5; }
+.hoshitori-table th[scope="row"] { position:sticky; left:0; background:var(--surface); z-index:1; }
+.hoshitori-table thead th:first-child { position:sticky; left:0; z-index:2; }
+.hoshitori-table tbody tr:nth-child(even) th[scope="row"] { background:var(--bg); }
+.hoshitori-table tbody tr:hover th[scope="row"] { background:var(--accent-soft); }
+.standings-recent ul { margin:.3rem 0 .8rem; padding-left:1.2rem; }
 .pr-badge { display:inline-block; background:#fef3c7; color:#92400e; font-size:.65rem;
   font-weight:700; padding:.15em .45em; border-radius:4px; margin-right:.5em;
   vertical-align:middle; letter-spacing:.02em; }
@@ -1943,6 +2049,7 @@ def main():
                 shutil.copy(f, SITE / "assets" / f.name)
 
     load_tournaments(leagues)
+    _standings_leagues[:] = list(leagues)
     build_portal(leagues, articles, global_meta)
     for lg in leagues:
         build_league(lg, articles)
