@@ -188,12 +188,17 @@ def h2h_list(a, b, matches_by_year):
     return out
 
 
+def newest_first(ms):
+    """試合を日付の新しい順に並べる（同日は元の並びのまま。日付なしは末尾）。"""
+    return sorted(ms, key=lambda m: m["date"] or "", reverse=True)
+
+
 def recent_results(team, matches, n=3):
     # 不戦勝（棄権）等で日程未定のまま結果だけ確定している試合はここでは除外する
     # （date_jp を呼ぶ表示箇所のため日付必須）。
     ms = [m for m in matches
           if m["status"] == "played" and m["date"] and team in (m["home"], m["away"])]
-    return list(reversed(ms))[:n]
+    return newest_first(ms)[:n]
 
 
 def result_mark(m, team):
@@ -485,7 +490,7 @@ def load_tournaments(leagues):
 
 
 def tournament_note(R, code=None):
-    """トップ・リーグトップから全国大会ページへの案内。比較中のページ（holdout）には出さない。"""
+    """トップ・リーグトップから全国大会ページへの案内。一部のリーグトップ（related.holdout() の対象）には出さない。"""
     if not _tournaments or (code and f"/{code}/" in related.holdout()):
         return ""
     links = "、".join(f'<a href="{R}{t["conf"]["id"]}/index.html">{escape(t["conf"]["nav"])}の組み合わせ・日程・結果</a>'
@@ -1055,7 +1060,7 @@ def build_league(lg, articles):
     scheduled = [m for m in matches if m["status"] == "scheduled"]
     upcoming = [m for m in scheduled if m["date"] and m["date"] >= today][:8]
     awaiting = [m for m in scheduled if m["date"] and m["date"] < today]
-    recent = list(reversed([m for m in played if m["date"]]))[:8]
+    recent = newest_first([m for m in played if m["date"]])[:8]
 
     body = f'<h1>{escape(league_name)}</h1>'
     body += f'<p class="lead">試合結果・日程・順位表を毎日更新。チーム{len(lg["teams"])}・全{len(matches)}試合。</p>'
@@ -1095,7 +1100,7 @@ def build_league(lg, articles):
         body += ('<section><h2>今後の試合</h2>'
                  + match_table("".join(match_row(m, L) for m in upcoming_all)) + "</section>")
     body += ('<section><h2>試合結果</h2>'
-             + match_table("".join(match_row(m, L) for m in reversed(played))) + "</section>")
+             + match_table("".join(match_row(m, L) for m in newest_first(played))) + "</section>")
     if awaiting:
         body += ('<section><h2>結果反映待ちの試合</h2>'
                  + match_table("".join(match_row(m, L) for m in awaiting)) + "</section>")
@@ -1158,7 +1163,7 @@ def build_league(lg, articles):
                      '</div></section>')
         if my_played:
             body += ('<section><h2>試合結果</h2>'
-                     + match_table("".join(match_row(m, L) for m in reversed(my_played)))
+                     + match_table("".join(match_row(m, L) for m in newest_first(my_played)))
                      + "</section>")
         if my_upcoming:
             body += ('<section><h2>今後の日程</h2>'
