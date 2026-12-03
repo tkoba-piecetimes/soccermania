@@ -44,6 +44,7 @@ TUNAKARE_BIZ_GUIDE_URL = f"https://career.tunakare.jp/biz/guide?{UTM_TAIL}biz-gu
 SPORT_NAME = "サッカー"
 GAKUCHIKA_URL = f"https://shukatsu.tunakare.jp/download/gakuchika-template?{UTM_TAIL}gakuchika-template"
 GAKUCHIKA_TEXT = f"{SPORT_NAME}部のガクチカ、書き方テンプレ＆例文集（無料PDF）を受け取る"
+GAKUCHIKA_DATA_URL = f"https://shukatsu.tunakare.jp/download/gakuchika-template?{UTM_TAIL}gakuchika-data"  # データページの学生向け帯
 
 SHUKATSU_BAND_URL = "https://shukatsu.tunakare.jp/register?utm_source=soccermania&utm_medium=cta&utm_campaign=shukatsu_band"  # 就活相談の登録（記事末尾・チームページ末尾の帯）
 
@@ -419,11 +420,18 @@ def md_to_html(md, rel="", article=""):
 
 # ---------------------------------------------------------------- page shell
 
+def _gtag_onclick(event, position, **extra):
+    """クリック計測の onclick 属性。設置場所(position)とページ種別(body の data-page-type)を付ける。"""
+    params = "".join(f"{k}:'{v}'," for k, v in extra.items())
+    return (f'onclick="window.gtag&&gtag(\'event\',\'{event}\',{{{params}position:\'{position}\','
+            'page_type:document.body.dataset.pageType})"')
+
+
 def contact_feature_cta(rel):
     """チーム・大学ページ向け: 部の紹介記事（無料）の依頼導線。location=team-feature で計測。"""
     return ('<p class="contact-cta">この部の関係者の方へ：部の紹介記事を無料で作成します。'
             f'<a href="{rel}contact/index.html?type=feature" data-cta="contact_click" data-cta-location="team-feature" '
-            'onclick="window.gtag&&gtag(\'event\',\'contact_click\',{location:\'team-feature\'})">依頼する →</a></p>')
+            + _gtag_onclick("contact_click", "contact_team-feature", location="team-feature") + '>依頼する →</a></p>')
 
 
 def contact_cta(rel, location):
@@ -431,7 +439,7 @@ def contact_cta(rel, location):
     location: standings|schedule|match|team|result。クリックはGA4 contact_clickで計測。"""
     return ('<p class="contact-cta">掲載内容の誤りや、試合・チームに関する情報提供は編集部までお知らせください。'
             f'<a href="{rel}contact/index.html" data-cta="contact_click" data-cta-location="{location}" '
-            f'onclick="window.gtag&&gtag(\'event\',\'contact_click\',{{location:\'{location}\'}})">編集部に連絡する →</a></p>')
+            + _gtag_onclick("contact_click", f"contact_{location}", location=location) + '>編集部に連絡する →</a></p>')
 
 
 NAV_ITEMS = [
@@ -451,7 +459,7 @@ def league_subnav(lg, L):
 
 
 def page(rel, title, body, meta, *, path="", desc="", extra_head="", og_type="website",
-         subnav="", sitemap=True, sticky=""):
+         subnav="", sitemap=True, sticky="", page_type="other"):
     if sitemap:
         _sitemap_paths.append(path)
     else:
@@ -471,6 +479,7 @@ def page(rel, title, body, meta, *, path="", desc="", extra_head="", og_type="we
            if GSC_VERIFICATION else "")
     nav = "".join(f'<a href="{rel}{href}">{label}</a>' for href, label in NAV_ITEMS)
     body_class = ' class="has-sticky-cta"' if sticky else ""
+    body_class += f' data-page-type="{page_type}"'
     if "sources" in meta:
         src_html = " / ".join(
             f'<a href="{escape(s["url"])}">{escape(s["label"])}</a>' for s in meta["sources"])
@@ -527,16 +536,17 @@ def write_page(path, html):
 
 # ---------------------------------------------------------------- components
 
-def pr_link(url, text, event, cta_class="cta", position=None):
+def pr_link(url, text, event, cta_class="cta", position=None, observe=True):
     """ツナカレ系の外部リンク共通レンダラー。全リンクに rel="noopener sponsored" と
     「PR」ラベルを付与する（部活メディア→ツナカレ接続設計 D5）。
 
     position を渡すと data-cta / data-position 属性を付与し、page() 側の共通スクリプトが
     IntersectionObserver で表示計測（GA4 cta_view）できるようにする（CTA計測 2026-09-09 決定）。
+    position はクリック計測の設置場所にも使う。observe=False は表示計測の対象にしない（クリック計測のみ）。
     """
-    attrs = f' data-cta="{event}" data-position="{position}"' if position else ""
+    attrs = f' data-cta="{event}" data-position="{position}"' if (position and observe) else ""
     return (f'<a class="{cta_class}"{attrs} href="{escape(url)}" target="_blank" rel="noopener sponsored" '
-            f'onclick="window.gtag&&gtag(\'event\',\'{event}\')">'
+            + _gtag_onclick(event, position or "link") + '>'
             f'<span class="pr-badge">PR</span>{escape(text)}</a>')
 
 
@@ -593,7 +603,19 @@ def shukatsu_cta_band(position="shukatsu_cta_band"):
             '<span class="pr-tag-light">PR</span>'
             f'<p class="shukatsu-cta-band-text"><strong>{escape(heading)}</strong><br>{escape(sub)}</p>'
             f'<a class="cta" href="{escape(SHUKATSU_BAND_URL)}" rel="noopener" '
-            'onclick="window.gtag&&gtag(\'event\',\'cv_shukatsu_click\')">無料で就活相談を始める →</a></section>')
+            + _gtag_onclick("cv_shukatsu_click", position) + '>無料で就活相談を始める →</a></section>')
+
+
+def gakuchika_data_band(kind):
+    """データページ（トップ・リーグトップ・順位表・日程・試合）の学生向け帯。1ページに1つ、主データの直後に置く。
+    kind: home / league / standings / schedule / match。クリックは cv_gakuchika_click（position=data_<kind>）。"""
+    heading = f"{SPORT_NAME}部の学生の方へ"
+    sub = "メールアドレス・学年・所属の入力で受け取れます。"
+    return (f'<section class="shukatsu-cta-band data-cta-band" data-cta="cv_gakuchika_click" data-position="data_{kind}">'
+            '<span class="pr-tag-light">PR</span>'
+            f'<p class="shukatsu-cta-band-text"><strong>{escape(heading)}</strong><br>{escape(sub)}</p>'
+            f'<a class="cta" href="{escape(GAKUCHIKA_DATA_URL)}" target="_blank" rel="noopener sponsored" '
+            + _gtag_onclick("cv_gakuchika_click", f"data_{kind}") + f'>{escape(GAKUCHIKA_TEXT)} →</a></section>')
 
 
 # ---- 関連記事（pipeline/related.py）のサイト固有設定
@@ -648,7 +670,7 @@ def sticky_bar():
         '<span class="pr-badge">PR</span>'
         f'<span class="sticky-cta-text">{escape(SPORT_NAME)}部のガクチカ テンプレ＆例文集（無料PDF）</span>'
         f'<a class="cta sticky-cta-btn" href="{escape(GAKUCHIKA_URL)}" target="_blank" rel="noopener sponsored" '
-        'onclick="window.gtag&&gtag(\'event\',\'cv_gakuchika_click\')">受け取る</a>'
+        + _gtag_onclick("cv_gakuchika_click", "sticky") + '>受け取る</a>'
         '<button type="button" class="sticky-cta-close" id="sticky-cta-close" aria-label="閉じる">×</button>'
         '</div>'
     )
@@ -679,7 +701,8 @@ CTA_VIEW_SCRIPT = """<script>
           var el = entry.target;
           window.gtag && gtag('event', 'cta_view', {
             cta: el.dataset.cta,
-            position: el.dataset.position || el.dataset.ctaLocation
+            position: el.dataset.position || el.dataset.ctaLocation,
+            page_type: document.body.dataset.pageType
           });
           io.unobserve(el);
         }
@@ -703,7 +726,7 @@ def support_section_html():
     ]
     cards_html = "".join(
         f'<div class="support-card"><h3>{escape(title)}</h3><p>{escape(desc)}</p>'
-        f'<p>{pr_link(url, label, event, "cta cta-sub")}</p></div>'
+        f'<p>{pr_link(url, label, event, "cta cta-sub", position="support_card", observe=False)}</p></div>'
         for title, desc, url, label, event in cards)
     return (f'<section class="support-section"><h2>部活を応援する・掲載する</h2>'
             f'<div class="support-cards">{cards_html}</div></section>')
@@ -831,6 +854,8 @@ def build_portal(leagues, articles, meta):
                     body += f'<h3>{escape(group)}</h3>'
                 body += f'<div class="digest">{cards}</div>'
         body += '</section>'
+        if region == regions_present[0]:
+            body += gakuchika_data_band("home")
     body += support_section_html()
     recent = []
     for lg in leagues:
@@ -848,7 +873,7 @@ def build_portal(leagues, articles, meta):
                  + "".join(article_card(a, rel) for a in articles[:3])
                  + f'</div><p class="more"><a class="cta" href="articles/index.html">読みもの一覧へ →</a></p></section>')
     write_page("", page(rel, "サッカーマニア | 大学サッカーの試合結果・順位・データ", body, meta,
-                        path="",
+                        path="", page_type="home",
                         desc=f"{region_kicker}の試合結果・日程・順位表を毎日更新。過去の対戦データも掲載。"))
 
 
@@ -963,11 +988,12 @@ def build_league(lg, articles):
             body += '<section><h2>順位表</h2>' + standings_table(block, entries, L) + '</section>'
     body += system_guide_note(code, R, articles)
     body += lane_note(code, "index", R)
+    body += gakuchika_data_band("league")
     body += related_block("league", league_name, articles, R, lg, body)
     write_page(code, page(R, top_ov.get("title", f'{league_name} 試合結果・日程・順位表 | サッカーマニア'), body, meta,
                           path=f"{code}/",
                           desc=top_ov.get("desc", f'{league_name}の試合結果・日程・順位表・チーム戦績を毎日更新。'),
-                          subnav=sub))
+                          subnav=sub, page_type="league"))
 
     # ---- schedule / standings / teams
     R, L = "../../", "../"
@@ -983,12 +1009,13 @@ def build_league(lg, articles):
         body += ('<section><h2>結果反映待ちの試合</h2>'
                  + match_table("".join(match_row(m, L) for m in awaiting)) + "</section>")
     body += lane_note(code, "schedule", R)
+    body += gakuchika_data_band("schedule")
     body += related_block("schedule", league_name, articles, R, lg, body)
     body += contact_cta(R, "schedule")
     write_page(f"{code}/schedule",
                page(R, f'試合日程・結果 | {league_name} | サッカーマニア', body, meta,
                     path=f"{code}/schedule/", desc=f'{league_name}の全試合日程と結果の一覧。',
-                    subnav=sub))
+                    subnav=sub, page_type="schedule"))
 
     body = f'<h1>順位表</h1><p class="lead">{escape(league_name)}</p>'
     for block, entries in standings.items():
@@ -997,12 +1024,13 @@ def build_league(lg, articles):
     body += '<p class="note">※順位・勝ち点は勝ち点3・分け1・敗け0の集計です。関西学生サッカー連盟は公式順位表、関東・東北・北信越は試合結果から編集部が算出した参考値です。公式発表は各連盟の発表をご確認ください。</p>'
     body += system_guide_note(code, R, articles)
     body += lane_note(code, "standings", R)
+    body += gakuchika_data_band("standings")
     body += related_block("standings", league_name, articles, R, lg, body)
     body += contact_cta(R, "standings")
     write_page(f"{code}/standings",
                page(R, f'順位表 | {league_name} | サッカーマニア', body, meta,
                     path=f"{code}/standings/", desc=f'{league_name}の順位表。勝点・得失点差を毎日更新。',
-                    subnav=sub))
+                    subnav=sub, page_type="standings"))
 
     body = f'<h1>チーム一覧</h1><p class="lead">{escape(league_name)}</p>'
     links = "".join(
@@ -1013,7 +1041,7 @@ def build_league(lg, articles):
     write_page(f"{code}/teams",
                page(R, f'チーム一覧 | {league_name} | サッカーマニア', body, meta,
                     path=f"{code}/teams/", desc=f'{league_name}参加全チームの一覧。',
-                    subnav=sub))
+                    subnav=sub, page_type="teams"))
 
     # ---- club pages
     R, L = "../../../", "../../"
@@ -1069,7 +1097,7 @@ def build_league(lg, articles):
                    page(R, f'{name} 試合結果・日程・戦績 | サッカーマニア', body, meta,
                         path=f"{code}/clubs/{slug}/",
                         desc=f'{name}の試合結果・今後の日程・戦績。{league_name}所属。',
-                        subnav=sub, sticky=sticky_bar()))
+                        subnav=sub, sticky=sticky_bar(), page_type="team"))
 
     # ---- match pages
     for m in matches:
@@ -1092,13 +1120,14 @@ def build_league(lg, articles):
         body += ('<p class="links">'
                  f'<a href="{L}clubs/{m["home_slug"]}/index.html">{escape(m["home"])}のページ</a> / '
                  f'<a href="{L}clubs/{m["away_slug"]}/index.html">{escape(m["away"])}のページ</a></p>')
+        body += gakuchika_data_band("match")
         body += related_block("match", [m["home"], m["away"]], articles, R, lg, body)
         body += contact_cta(R, "match")
         write_page(f"{code}/matches/{m['id']}",
                    page(R, match_headline(m) + f' | {lg["label"]} | サッカーマニア', body, meta,
                         path=f"{code}/matches/{m['id']}/", desc=report[:120], og_type="article",
                         extra_head=jsonld_sports_event(m, league_name),
-                        subnav=sub))
+                        subnav=sub, page_type="match"))
 
     # ---- records
     if lg["has_records"]:
@@ -1214,7 +1243,8 @@ def build_articles(articles, meta):
     write_page("articles",
                page(rel, "読みもの（戦術・練習・チーム運営・分析） | サッカーマニア", body, meta,
                     path="articles/",
-                    desc="大学サッカーの戦術・練習メニュー・チーム運営・映像分析の実践的なノウハウ記事。"))
+                    desc="大学サッカーの戦術・練習メニュー・チーム運営・映像分析の実践的なノウハウ記事。",
+                    page_type="article_index"))
     rel = "../../"
     glossary_terms = load_glossary_terms()
     for a in articles:
@@ -1244,7 +1274,7 @@ def build_articles(articles, meta):
         write_page(f"articles/{a['slug']}",
                    page(rel, f'{a["title"]} | サッカーマニア', body, meta,
                         path=f'articles/{a["slug"]}/', desc=a["description"], og_type="article",
-                        extra_head=jsonld + "\n", sticky=sticky_bar()))
+                        extra_head=jsonld + "\n", sticky=sticky_bar(), page_type="article"))
 
 
 def _glossary_entries():
@@ -1688,6 +1718,8 @@ table.detail td { white-space:normal; }
 .pr-tag-light { display:inline-block; background:var(--accent); color:var(--navy); font-size:.65rem;
   font-weight:700; padding:.15em .5em; border-radius:4px; margin-right:.5em;
   vertical-align:middle; letter-spacing:.02em; }
+.data-cta-band { padding:.8rem 1.1rem; margin:1.4rem 0 0; }
+.data-cta-band .cta { max-width:100%; }
 .related-reads .digest-card h3 { font-size:.9rem; }
 
 .cat-line { font-size:.8rem; margin:.4rem 0; }
