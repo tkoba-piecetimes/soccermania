@@ -1744,6 +1744,13 @@ td.score { font-weight:700; color:var(--navy); }
 td.venue { color:var(--sub); font-size:.78rem; max-width:16em; overflow:hidden;
   text-overflow:ellipsis; }
 td.rank { font-weight:700; text-align:center; }
+/* 全国大会ページの表: 日付・対戦・スコアをスマホの最初の画面に収める（対戦は折り返す） */
+.tour th, .tour td { padding:.5em .45em; }
+.tour td.when { white-space:nowrap; line-height:1.4; }
+.tour td.vs { white-space:normal; min-width:9em; }
+.tour td.score { white-space:normal; min-width:4.2em; }
+.tour td.stage { white-space:normal; min-width:8em; }
+.tour-st td:nth-child(2) { white-space:normal; min-width:7em; }
 .cat { background:var(--accent-soft); color:var(--navy-2); font-size:.72rem; font-weight:700;
   padding:.15em .5em; border-radius:999px; }
 table.detail th { background:#eef2f6; color:var(--ink); width:9em; white-space:normal; }

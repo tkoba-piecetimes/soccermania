@@ -92,7 +92,7 @@ class Render(unittest.TestCase):
         self.assertIn("3 - 3（PK 5-4）", html)
         self.assertIn("1 - 0（延長）", html)
         self.assertIn("日程未定", html)                      # 日程未定の試合
-        self.assertIn("<td>未定</td>", html)  # 時間未定
+        self.assertIn('<span class="note">未定</span></td>', html)  # 時間未定
         self.assertIn("結果反映待ち", html)                   # 12/3 11:00 の試合は結果が無い
         self.assertIn("No.7の勝者", html)                    # 未確定の枠はラベルで出す
         self.assertIn("1回戦を免除され、決勝ラウンドから出場: A大学", html)

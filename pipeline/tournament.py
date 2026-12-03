@@ -159,18 +159,18 @@ def match_rows(matches, now, team_link, label=None):
     for m in sorted(matches, key=_sort_key):
         t = escape(m.get("time") or "未定")
         rows.append(
-            f'<tr><td>{escape(date_jp(m.get("date")))}</td><td>{t}</td>'
-            + (f'<td>{escape(label(m))}</td>' if label else "")
-            + f'<td>{_team_cell(m, "home", team_link)} vs {_team_cell(m, "away", team_link)}</td>'
+            f'<tr><td class="when">{escape(date_jp(m.get("date")))}<br><span class="note">{t}</span></td>'
+            + f'<td class="vs">{_team_cell(m, "home", team_link)} vs {_team_cell(m, "away", team_link)}</td>'
             + _result_cell(m, now)
+            + (f'<td class="stage">{escape(label(m))}</td>' if label else "")
             + f'<td class="venue">{escape(m.get("venue") or "会場未定")}</td></tr>')
     return "".join(rows)
 
 
 def match_table(matches, now, team_link, label=None):
     stage_th = "<th>区分</th>" if label else ""
-    return (f'<div class="tbl"><table><thead><tr><th>日付</th><th>時間</th>{stage_th}'
-            '<th>対戦</th><th>スコア</th><th>会場</th></tr></thead>'
+    return ('<div class="tbl tour"><table><thead><tr><th>日付・時間</th>'
+            f'<th>対戦</th><th>スコア</th>{stage_th}<th>会場</th></tr></thead>'
             f'<tbody>{match_rows(matches, now, team_link, label)}</tbody></table></div>')
 
 
@@ -183,7 +183,7 @@ def standings_table(rows, team_link):
         body += (f'<tr><td class="rank">{e["rank"]}</td><td>{name}</td><td><strong>{e["points"]}</strong></td>'
                  f'<td>{e["played"]}</td><td>{e["won"]}-{e["drawn"]}-{e["lost"]}</td>'
                  f'<td>{e["gf"]}-{e["ga"]}</td><td>{gd}</td></tr>')
-    return ('<div class="tbl"><table><thead><tr><th>順位</th><th>チーム</th><th>勝点</th><th>試合</th>'
+    return ('<div class="tbl tour tour-st"><table><thead><tr><th>順位</th><th>チーム</th><th>勝点</th><th>試合</th>'
             '<th>勝-分-敗</th><th>得点-失点</th><th>得失</th></tr></thead>'
             f'<tbody>{body}</tbody></table></div>')
 
