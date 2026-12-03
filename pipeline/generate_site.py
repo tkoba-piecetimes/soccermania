@@ -12,12 +12,13 @@ URL構造:
 import json
 import re
 import shutil
-from datetime import date
+from datetime import date, datetime
 from html import escape
 from pathlib import Path
 
 import postprocess
 import related
+import tournament
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -447,6 +448,82 @@ NAV_ITEMS = [
     ("contact/index.html", "お問い合わせ"),
 ]
 
+# ---------------------------------------------------------------- 全国大会（組み合わせ・日程・結果）
+# data/tournaments/<id>.json があれば /<id>/ にページを作り、ナビ・トップ・リーグトップから案内する。
+TOURNAMENTS = [
+    {"id": "incare-2026", "nav": "インカレ2026", "guide": "incare-2026-schedule-guide",
+     "title": "全日本大学サッカー選手権大会（インカレ）2026 組み合わせ・日程・結果・出場校"},
+]
+_tournaments = []   # 読み込めた大会（main() で設定）。要素: {"conf":..., "data":...}
+_team_pages = {}    # チーム名（正規化）→ チームページの相対パス（<リーグ>/clubs/<slug>/）
+
+
+def _team_key(name):
+    """「新潟医療福祉大学」と「新潟医療福祉大」のような表記の違いを同じ学校として扱う。"""
+    return re.sub(r"大学$", "大", name.strip())
+
+
+def load_tournaments(leagues):
+    _tournaments.clear()
+    _team_pages.clear()
+    for lg in leagues:   # LEAGUE_ORDER 順（1部が先）。同じ学校は最初のリーグのページ
+        for t in lg["teams"].values():
+            _team_pages.setdefault(_team_key(t["team"]), f'{lg["code"]}/clubs/{t["slug"]}/index.html')
+    for conf in TOURNAMENTS:
+        base = DATA / "tournaments"
+        data = tournament.load(base / f'{conf["id"]}.json', base / f'{conf["id"]}-overrides.json')
+        if data:
+            _tournaments.append({"conf": conf, "data": data})
+    for t in _tournaments:
+        NAV_ITEMS.insert(-1, (f'{t["conf"]["id"]}/index.html', t["conf"]["nav"]))
+
+
+def tournament_note(R, code=None):
+    """トップ・リーグトップから全国大会ページへの案内。比較中のページ（holdout）には出さない。"""
+    if not _tournaments or (code and f"/{code}/" in related.holdout()):
+        return ""
+    links = "、".join(f'<a href="{R}{t["conf"]["id"]}/index.html">{escape(t["conf"]["nav"])}の組み合わせ・日程・結果</a>'
+                      for t in _tournaments)
+    return f'<p class="note">全国大会の最新情報は{links}で確認できます。</p>'
+
+
+def build_tournaments(articles, meta):
+    R = "../"
+    for t in _tournaments:
+        conf, data = t["conf"], t["data"]
+        now = datetime.now(tournament.JST)
+        canonical = f'{SITE_BASE}{conf["id"]}/'
+
+        def link(name):
+            key = _team_key(name)
+            return R + _team_pages[key] if key in _team_pages else None
+
+        final = tournament._final(data)
+        fin_txt = ""
+        if final and final.get("date"):
+            fin_txt = (f'決勝は{tournament.date_jp(final["date"])}{final.get("time") or ""}'
+                       + (f'、会場は{final["venue"]}' if final.get("venue") else "") + "。")
+        desc = (f'{data["nickname"]}（{data["name"]}）{data["year"]}の組み合わせ・日程・結果・出場校{len(data.get("entrants", []))}校を、'
+                f'公式サイトで確かめた内容で更新。{fin_txt}')
+        guide = next((a for a in articles if a["slug"] == conf["guide"]), None)
+        body = (f'<p class="breadcrumb"><a href="{R}index.html">トップ</a> › {escape(data["nickname"])}{data["year"]}</p>')
+        body += (f'<h1>{escape(data["edition"])}{escape(data["name"])}（{escape(data["nickname"])}）'
+                 f'{data["year"]}年度 組み合わせ・日程・結果</h1>')
+        body += (f'<p class="lead">{escape(data["full_name"])}。公式サイトで確かめた内容を、'
+                 f'{escape(tournament.as_of_jp(data["as_of"]))}時点で掲載しています。</p>')
+        body += tournament.render_sections(data, now, link)
+        body += gakuchika_data_band("tournament")
+        if guide:
+            body += (f'<p class="note">大会方式・出場枠・歴代の決勝の結果は'
+                     f'<a href="{R}articles/{guide["slug"]}/index.html">{escape(guide["title"])}</a>にまとめています。</p>')
+        body += tournament.sources_html(data)
+        body += contact_cta(R, "tournament")
+        tmeta = dict(meta, sources=data["sources"], fetched_at=data["as_of"])
+        write_page(conf["id"],
+                   page(R, f'{conf["title"]} | サッカーマニア', body, tmeta, path=f'{conf["id"]}/', desc=desc,
+                        extra_head=tournament.jsonld(data, SITE_BASE, canonical, team_label=club_label) + "\n",
+                        page_type="tournament"))
+
 
 def league_subnav(lg, L):
     items = [("index.html", "リーグトップ"), ("schedule/index.html", "日程・結果"),
@@ -833,6 +910,7 @@ def build_portal(leagues, articles, meta):
             f'<p class="hero-sub">全{len(leagues)}カテゴリ・{total_teams}チームの結果・順位・過去の対戦データを掲載　|　最終更新 {escape(meta["fetched_at"][:10])}</p>'
             '</div>'
             '</div>')
+    body += tournament_note(rel)
     for region in REGION_ORDER:
         region_leagues = [lg for lg in leagues if lg["meta"]["region"] == region]
         if not region_leagues:
@@ -988,6 +1066,7 @@ def build_league(lg, articles):
             body += '<section><h2>順位表</h2>' + standings_table(block, entries, L) + '</section>'
     body += system_guide_note(code, R, articles)
     body += lane_note(code, "index", R)
+    body += tournament_note(R, code)
     body += gakuchika_data_band("league")
     body += related_block("league", league_name, articles, R, lg, body)
     write_page(code, page(R, top_ov.get("title", f'{league_name} 試合結果・日程・順位表 | サッカーマニア'), body, meta,
@@ -1827,9 +1906,11 @@ def main():
             else:
                 shutil.copy(f, SITE / "assets" / f.name)
 
+    load_tournaments(leagues)
     build_portal(leagues, articles, global_meta)
     for lg in leagues:
         build_league(lg, articles)
+    build_tournaments(articles, global_meta)
     build_articles(articles, global_meta)
     build_videos(global_meta)
     build_glossary(global_meta)

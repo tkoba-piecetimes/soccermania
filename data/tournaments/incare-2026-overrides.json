@@ -1,0 +1,9 @@
+{
+ "note": "公式のJFA大会ページのJSONで校名が未反映の枠にだけ、全日本大学サッカー連盟（JUFA）が発表した資料の校名を入れる。JFAのJSONに校名が入れば、そちらを使う。",
+ "matches": {
+  "45": {"home": "中京大学", "away": "大阪体育大学",
+         "source": "https://www.jufa.jp/news/news.php?kn=1967", "checked": "2026-12-04"},
+  "46": {"home": "鹿屋体育大学", "away": "IPU・環太平洋大学",
+         "source": "https://www.jufa.jp/news/news.php?kn=1967", "checked": "2026-12-04"}
+ }
+}
