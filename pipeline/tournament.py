@@ -325,7 +325,7 @@ def jsonld(data, site_url, canonical, team_label=lambda n: n):
 
 
 def render_sections(data, now, team_link=None):
-    """概要 → 次の試合 → 結果（ラウンド別。グループ順位は各ラウンドの試合表の下）→ 出場校 の本文
+    """次の試合 → 結果（ラウンド別。グループ順位は各ラウンドの試合表の下）→ 概要 → 出場校 の本文
     （出典は sources_html を最後に付ける）。"""
-    return (overview_html(data) + next_html(data, now, team_link) + results_html(data, now, team_link)
+    return (next_html(data, now, team_link) + results_html(data, now, team_link) + overview_html(data)
             + entrants_html(data, team_link))

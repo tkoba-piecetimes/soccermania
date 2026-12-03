@@ -527,6 +527,7 @@ def build_tournaments(articles, meta):
         if guide:
             body += (f'<p class="note">大会方式・出場枠・歴代の決勝の結果は'
                      f'<a href="{R}articles/{guide["slug"]}/index.html">{escape(guide["title"])}</a>にまとめています。</p>')
+        body += tournament_related(["インカレ", "全国"], articles, R, body)
         body += tournament.sources_html(data)
         body += contact_cta(R, "tournament")
         tmeta = dict(meta, sources=data["sources"], fetched_at=data["as_of"])
@@ -746,6 +747,17 @@ def related_block(kind, label, articles, R, lg, page_html):
     news_key = re.sub(r"-\d{4}$", "", lg["code"])
     picks = related.for_data_page(kind, label, articles, 4, news_key=news_key, scope=related_scope(lg),
                                   exclude=related.linked_slugs(page_html))
+    if not picks:
+        return ""
+    cards = "".join(article_card(a, R) for a in picks)
+    return ('<section class="related-reads"><h2>関連する読みもの</h2>'
+            f'<div class="digest">{cards}</div>'
+            f'<p class="more"><a href="{R}articles/index.html">読みもの一覧へ →</a></p></section>')
+
+
+def tournament_related(label, articles, R, page_html):
+    """大会ページ末尾の「関連する読みもの」。リーグに紐づかないので news_key・scope は使わない。"""
+    picks = related.for_data_page("match", label, articles, 4, exclude=related.linked_slugs(page_html))
     if not picks:
         return ""
     cards = "".join(article_card(a, R) for a in picks)

@@ -211,5 +211,21 @@ class FetchFailure(unittest.TestCase):
             self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["keep"], True)
 
 
+class RelatedReads(unittest.TestCase):
+    def test_tournament_page_has_related_reads_without_holdout_slugs(self):
+        import json
+        import generate_site as gs
+        import related
+        hold = related.holdout_slugs()
+        articles = [{"slug": f"a{i}", "title": f"全国大会の見どころ{i}", "category": "観戦ガイド", "date": "2026-11-01",
+                     "description": "全国大会", "tags": []} for i in range(6)]
+        articles += [{"slug": s, "title": "全国大会の比較中記事", "category": "観戦ガイド", "date": "2026-11-01",
+                      "description": "全国大会", "tags": []} for s in hold]
+        html = gs.tournament_related(["全国"], articles, "../", "")
+        self.assertIn("関連する読みもの", html)
+        for s in hold:
+            self.assertNotIn(f"articles/{s}/", html)
+
+
 if __name__ == "__main__":
     unittest.main()
