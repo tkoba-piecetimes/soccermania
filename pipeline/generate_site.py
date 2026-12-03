@@ -1094,6 +1094,36 @@ LEAGUE_TOP_OVERRIDES = {
 }
 
 
+def hoshitori_skip_reasons(lg):
+    """元データに重複の疑いがあるリーグでは星取表を出さない。当たった条件のリストを返す（空なら出してよい）。
+    (a) 順位表に同じ slug の行が2回以上ある（表記違いの重複）
+    (b) 同じ組の試合数が、そのリーグの回戦数（組ごとの試合数の最頻値）を超えている
+    (c) 同じ組に、スコアが同じで片方だけ日付が無い試合がある（日付つきと tbd- の重複の疑い）"""
+    reasons = []
+    for entries in lg["standings"].values():
+        slugs = [e["slug"] for e in entries]
+        if len(slugs) != len(set(slugs)):
+            reasons.append("(a) 順位表に同じ slug の行が複数ある")
+            break
+    pairs = {}
+    for m in lg["matches"]:
+        pairs.setdefault(frozenset((m["home_slug"], m["away_slug"])), []).append(m)
+    if pairs:
+        counts = [len(v) for v in pairs.values()]
+        mode = max(sorted(set(counts)), key=counts.count)
+        if any(n > mode for n in counts):
+            reasons.append(f"(b) 同じ組の試合数が回戦数（{mode}）を超えている組がある")
+    for k, ms in pairs.items():
+        first = sorted(k)[0]
+        def sc(m):
+            return (m["home_score"], m["away_score"]) if m["home_slug"] == first else (m["away_score"], m["home_score"])
+        dated = {sc(m) for m in ms if m["date"]}
+        if any(not m["date"] and sc(m) in dated for m in ms):
+            reasons.append("(c) 同じ組に、スコアが同じで日付が無い試合がある")
+            break
+    return reasons
+
+
 def standings_nav_blocks(lg, L, today):
     """順位表ページの回遊ブロック（星取表・直近の結果と次の試合・ほかのリーグ・目的別の入口）。共通部品 standings_nav に
     このサイトのデータを正規化して渡す。L はこのページから見たリーグ直下。
@@ -1125,8 +1155,13 @@ def standings_nav_blocks(lg, L, today):
                           position=standings_nav.POS_ENTRY_SHUKATSU) + '</p>')
     sponsor = '<p>' + pr_link(SPONSOR_ENTRY_URL, SPONSOR_ROW_LABEL, "cv_sponsor_click",
                               position=standings_nav.POS_ENTRY_SPONSOR) + '</p>'
-    return standings_nav.standings_blocks(blocks, today=today, schedule_url=f"{L}schedule/index.html",
-                                          leagues=leagues, entry_shukatsu=shukatsu, entry_sponsor=sponsor)
+    out = standings_nav.standings_blocks(blocks, today=today, schedule_url=f"{L}schedule/index.html",
+                                         leagues=leagues, entry_shukatsu=shukatsu, entry_sponsor=sponsor)
+    reasons = hoshitori_skip_reasons(lg)
+    if reasons:
+        out["hoshitori"] = ""
+        print(f"[warn] {lg['code']}: 元データに重複の疑いがあるため星取表を出しません: " + " / ".join(reasons))
+    return out
 
 
 def standings_link_missing(body, L):

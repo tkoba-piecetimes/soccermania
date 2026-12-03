@@ -169,7 +169,7 @@ class SiteIntegration(unittest.TestCase):
         team = gs.add_standings_back_link('<p class="lead">X 所属。</p>', "team", "../../", "/lg/clubs/a/")
         self.assertIn('data-position="team_to_standings"', team)
 
-    def test_nav_blocks_merge_same_slug_rows_and_keep_dateless_played(self):
+    def test_nav_blocks_keep_dateless_played(self):
         gs = self.gs
         saved = list(gs._standings_leagues)
         gs._standings_leagues[:] = [{"code": "lg", "label": "L", "meta": {"region": "r", "group": "g"}}]
@@ -178,16 +178,56 @@ class SiteIntegration(unittest.TestCase):
             m = lambda i, d, h, a, hs, as_: {"id": i, "date": d, "home": h, "away": a, "home_slug": h, "away_slug": a,
                                              "home_score": hs, "away_score": as_, "status": "played", "note": ""}
             lg = {"code": "lg", "meta": {"region": "r", "group": "g"},
-                  "standings": {"総合": [ent("A大", "a"), ent("B大", "b"), ent("A大学", "a")]},
+                  "standings": {"総合": [ent("A大", "a"), ent("B大", "b")]},
                   "matches": [m("x1", "2026-10-01", "a", "b", 2, 1), m("tbd-b-vs-a", None, "b", "a", 0, 0)]}
             out = gs.standings_nav_blocks(lg, "../", "2026-12-04")
         finally:
             gs._standings_leagues[:] = saved
-        self.assertEqual(out["hoshitori"].count('<th scope="row">'), 2)      # 表記違いの同じ学校は1行
+        self.assertEqual(out["hoshitori"].count('<th scope="row">'), 2)      # チームごとに1行
         self.assertIn("○ 2–1", out["hoshitori"])
         self.assertIn("△ 0–0", out["hoshitori"])                              # 日付なしの実施済みも表に出る
         self.assertIn("最終節の結果", out["recent"])
         self.assertNotIn("tbd-b-vs-a", out["recent"])                        # 日付なしは直近の結果に入れない
+
+    def _lg(self, standings, matches):
+        m = lambda i, d, h, a, hs, as_: {"id": i, "date": d, "home": h, "away": a, "home_slug": h, "away_slug": a,
+                                         "home_score": hs, "away_score": as_, "status": "played", "note": ""}
+        return {"code": "lg", "standings": {"総合": [{"team": t, "slug": t} for t in standings]},
+                "matches": [m(*a) for a in matches]}
+
+    def test_hoshitori_skipped_for_duplicate_data(self):
+        gs = self.gs
+        ok = self._lg(["a", "b"], [("1", "2026-10-01", "a", "b", 1, 0), ("2", "2026-10-08", "b", "a", 2, 2)])
+        self.assertEqual(gs.hoshitori_skip_reasons(ok), [])
+        # (a) 同じ slug の行
+        r = gs.hoshitori_skip_reasons(self._lg(["a", "b", "a"], [("1", "2026-10-01", "a", "b", 1, 0)]))
+        self.assertTrue(any(x.startswith("(a)") for x in r))
+        # (b) 回戦数を超える組（2回戦のリーグで3試合の組）
+        ms = [("1", "2026-10-01", "a", "b", 1, 0), ("2", "2026-10-02", "b", "a", 1, 0), ("3", "2026-10-03", "a", "b", 3, 0),
+              ("4", "2026-10-01", "a", "c", 1, 0), ("5", "2026-10-02", "c", "a", 2, 0),
+              ("6", "2026-10-01", "b", "c", 1, 0), ("7", "2026-10-02", "c", "b", 2, 0)]
+        r = gs.hoshitori_skip_reasons(self._lg(["a", "b", "c"], ms))
+        self.assertTrue(any(x.startswith("(b)") for x in r))
+        # (c) 同スコアで日付なしの重複（向きが逆でも同じスコアとみなす）
+        r = gs.hoshitori_skip_reasons(self._lg(["a", "b"], [("1", "2026-10-01", "a", "b", 1, 0), ("tbd", None, "b", "a", 0, 1)]))
+        self.assertTrue(any(x.startswith("(c)") for x in r))
+        # 日付なしでもスコアが違えば重複とはしない
+        r = gs.hoshitori_skip_reasons(self._lg(["a", "b"], [("1", "2026-10-01", "a", "b", 1, 0), ("tbd", None, "b", "a", 0, 3)]))
+        self.assertFalse(any(x.startswith("(c)") for x in r))
+
+    def test_nav_blocks_omit_hoshitori_only(self):
+        gs = self.gs
+        saved = list(gs._standings_leagues)
+        gs._standings_leagues[:] = [{"code": "lg", "label": "L", "meta": {}}]
+        try:
+            lg = self._lg(["a", "b", "a"], [("1", "2026-10-01", "a", "b", 1, 0)])
+            lg["meta"] = {}
+            out = gs.standings_nav_blocks(lg, "../", "2026-12-04")
+        finally:
+            gs._standings_leagues[:] = saved
+        self.assertEqual(out["hoshitori"], "")
+        self.assertIn("最終節の結果", out["recent"])
+        self.assertIn("standings-entry", out["entry"])
 
 
 if __name__ == '__main__':
