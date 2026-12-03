@@ -36,6 +36,22 @@ class CtaPositions(unittest.TestCase):
         self.assertEqual(positions(gs.article_cta_band("sponsor")), ["cta_band_sponsor", "cta_band_media"])
         self.assertEqual(gs.article_cta_band("none"), "")
 
+    def test_player_categories_get_gakuchika_band(self):
+        html = gs.article_cta_band("sponsor", "技術・戦術", "本文")
+        self.assertEqual(positions(html), ["cta_band_gakuchika_player", "cta_band_media"])
+        self.assertIn("utm_campaign=gakuchika-template", html)
+        self.assertNotIn("応援したい方", html)
+        self.check(html)
+
+    def test_other_categories_and_ctas_are_unchanged(self):
+        for cat in ("観戦ガイド", "結果まとめ", "進路", "ルール解説", "生活", ""):
+            self.assertEqual(positions(gs.article_cta_band("sponsor", cat, "本文")), ["cta_band_sponsor", "cta_band_media"])
+        self.assertEqual(positions(gs.article_cta_band("career", "技術・戦術", "本文")), ["cta_band_career"])
+
+    def test_no_double_gakuchika_band(self):
+        body = f"本文 {gs.GAKUCHIKA_URL} 本文"
+        self.assertEqual(positions(gs.article_cta_band("sponsor", "技術・戦術", body))[0], "cta_band_sponsor")
+
     def test_shukatsu_band_position_is_unchanged(self):
         self.assertEqual(positions(gs.shukatsu_cta_band()), ["shukatsu_cta_band"])
         self.assertEqual(positions(gs.shukatsu_cta_band("shukatsu_cta_band_team")), ["shukatsu_cta_band_team"])

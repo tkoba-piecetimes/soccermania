@@ -64,6 +64,9 @@ ARTICLE_CTA_BANDS = {
 # 記事末の帯の計測位置（position）は cta_band_<種類>。種類は帯が案内する先（shukatsu の記事はガクチカ資料）。
 # 副帯（取材募集）は cta_band_media。チームページの応援ブロックは sponsor_block_<種類>（sponsor / gakuchika / shukatsu / guide / listing / media）。
 CTA_BAND_KINDS = {"shukatsu": "gakuchika", "career": "career", "listing": "listing", "sponsor": "sponsor"}
+# 部員が読む分類（frontmatter の category）。cta: sponsor の記事は、応援者向けの帯の代わりにガクチカ資料の帯を出す。
+# 観戦・結果・順位・大会・進路・ルール解説など、読者が部員とは限らない分類は含めない。
+PLAYER_CATEGORIES = {"技術・戦術", "部員向けガイド", "部員向け", "コンディション", "コンディショニング", "道具の選び方"}
 # sponsor記事末帯の副帯（学生向け就活相談 → 取材募集に置き換え。2026-09-09 決定）
 ARTICLE_CTA_SPONSOR_SUB = ("取材してほしい部活を募集中", "取材に応募する →", TUNAKARE_MEDIA_PR_URL, "cv_media_pr_click")
 
@@ -651,20 +654,26 @@ def sponsor_block():
     return "".join(parts)
 
 
-def article_cta_band(cta):
+def article_cta_band(cta, category="", body=""):
     """記事frontmatterのcta値に応じたCTA帯（D3→2026-09-09 改訂）。noneまたは未対応値は帯なし。
 
     cta: shukatsu の記事は主帯を競技名入りガクチカ資料DLに置き換える。
     cta: sponsor の記事は読者の大半が学生・保護者・OBのため、sponsor帯の直後に
     「取材してほしい部活を募集中」の副帯（outlineスタイル）を必ず追加する
     （旧・学生向け就活相談の副帯は廃止）。
+    cta: sponsor でも、category が PLAYER_CATEGORIES（部員が読む分類）の記事は主帯をガクチカ資料にする
+    （position=cta_band_gakuchika_player。副帯は変えない）。
     """
     info = ARTICLE_CTA_BANDS.get(cta)
     if not info:
         return ""
+    position = "cta_band_" + CTA_BAND_KINDS[cta]
+    if cta == "sponsor" and category in PLAYER_CATEGORIES and GAKUCHIKA_URL not in body:
+        # 部員が読む記事は、主帯を応援者向けからガクチカ資料に切り替える（本文にガクチカ資料の案内が既にある記事は重ねない）
+        info, position = ARTICLE_CTA_BANDS["shukatsu"], "cta_band_gakuchika_player"
     headline, label, url, event = info
     band = (f'<section class="cta-band"><p class="cta-band-head">{escape(headline)}</p>'
-            f'<p>{pr_link(url, label, event, position="cta_band_" + CTA_BAND_KINDS[cta])}</p></section>')
+            f'<p>{pr_link(url, label, event, position=position)}</p></section>')
     if cta == "sponsor":
         s_headline, s_label, s_url, s_event = ARTICLE_CTA_SPONSOR_SUB
         band += (f'<section class="cta-band cta-band-sub"><p class="cta-band-head">{escape(s_headline)}</p>'
@@ -1347,7 +1356,7 @@ def build_articles(articles, meta):
         body += f'<div class="article">{art_html}</div>'
         if 'class="term"' in art_html:
             body += TERM_TIP_SCRIPT
-        body += article_cta_band(a.get("cta", "none"))
+        body += article_cta_band(a.get("cta", "none"), a.get("category", ""), a["body"])
         body += shukatsu_cta_band()
         body += f'<section><h2>あわせて読む</h2><ul>{related_html}</ul></section>'
         jsonld = postprocess.article_jsonld(
