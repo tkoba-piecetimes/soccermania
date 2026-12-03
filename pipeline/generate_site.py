@@ -61,6 +61,9 @@ ARTICLE_CTA_BANDS = {
     "listing": ("遠征費・運営資金に。協賛募集を無料で掲載できます。", "無料で掲載する →", TUNAKARE_LISTING_URL, "cv_listing_click"),
     "sponsor": ("この部活・競技を応援したい方へ。", "ツナカレで協賛募集中の部活を探す →", TUNAKARE_SPONSOR_SEARCH_URL, "cv_sponsor_click"),
 }
+# 記事末の帯の計測位置（position）は cta_band_<種類>。種類は帯が案内する先（shukatsu の記事はガクチカ資料）。
+# 副帯（取材募集）は cta_band_media。チームページの応援ブロックは sponsor_block_<種類>（sponsor / gakuchika / shukatsu / guide / listing / media）。
+CTA_BAND_KINDS = {"shukatsu": "gakuchika", "career": "career", "listing": "listing", "sponsor": "sponsor"}
 # sponsor記事末帯の副帯（学生向け就活相談 → 取材募集に置き換え。2026-09-09 決定）
 ARTICLE_CTA_SPONSOR_SUB = ("取材してほしい部活を募集中", "取材に応募する →", TUNAKARE_MEDIA_PR_URL, "cv_media_pr_click")
 
@@ -638,12 +641,12 @@ def sponsor_block():
     副導線（outline/cta-sub）として残す。企業向け資料DL・協賛・掲載・取材の導線は現状維持。
     """
     parts = ['<section class="sponsor"><h2>この部活を応援する</h2>']
-    parts.append(f'<p>{pr_link(TUNAKARE_SPONSOR_SEARCH_URL, "この部活・競技を応援したい方へ: ツナカレで協賛募集中の部活を探す", "cv_sponsor_click", position="sponsor_block")}</p>')
-    parts.append(f'<p>{pr_link(GAKUCHIKA_URL, f"この部の学生の方へ: {GAKUCHIKA_TEXT}", "cv_gakuchika_click", position="sponsor_block")}</p>')
-    parts.append(f'<p>{pr_link(TUNAKARE_SHUKATSU_URL, "部活と両立できる就活相談もあります（無料・メールで回答）", "cv_shukatsu_click", "cta cta-sub", position="sponsor_block")}</p>')
-    parts.append(f'<p>{pr_link(TUNAKARE_BIZ_GUIDE_URL, "体育会学生の採用を検討中の企業の方へ: 体育会学生採用ガイド2026（無料資料）", "cv_guide_click", "cta cta-sub", position="sponsor_block")}</p>')
-    parts.append(f'<p>{pr_link(TUNAKARE_LISTING_URL, "この部の関係者の方へ: 協賛募集を無料で掲載", "cv_listing_click", "cta cta-sub", position="sponsor_block")}</p>')
-    parts.append(f'<p>{pr_link(TUNAKARE_MEDIA_PR_URL, "取材してほしい部活を募集中", "cv_media_pr_click", "cta cta-sub", position="sponsor_block")}</p>')
+    parts.append(f'<p>{pr_link(TUNAKARE_SPONSOR_SEARCH_URL, "この部活・競技を応援したい方へ: ツナカレで協賛募集中の部活を探す", "cv_sponsor_click", position="sponsor_block_sponsor")}</p>')
+    parts.append(f'<p>{pr_link(GAKUCHIKA_URL, f"この部の学生の方へ: {GAKUCHIKA_TEXT}", "cv_gakuchika_click", position="sponsor_block_gakuchika")}</p>')
+    parts.append(f'<p>{pr_link(TUNAKARE_SHUKATSU_URL, "部活と両立できる就活相談もあります（無料・メールで回答）", "cv_shukatsu_click", "cta cta-sub", position="sponsor_block_shukatsu")}</p>')
+    parts.append(f'<p>{pr_link(TUNAKARE_BIZ_GUIDE_URL, "体育会学生の採用を検討中の企業の方へ: 体育会学生採用ガイド2026（無料資料）", "cv_guide_click", "cta cta-sub", position="sponsor_block_guide")}</p>')
+    parts.append(f'<p>{pr_link(TUNAKARE_LISTING_URL, "この部の関係者の方へ: 協賛募集を無料で掲載", "cv_listing_click", "cta cta-sub", position="sponsor_block_listing")}</p>')
+    parts.append(f'<p>{pr_link(TUNAKARE_MEDIA_PR_URL, "取材してほしい部活を募集中", "cv_media_pr_click", "cta cta-sub", position="sponsor_block_media")}</p>')
     parts.append('</section>')
     return "".join(parts)
 
@@ -661,11 +664,11 @@ def article_cta_band(cta):
         return ""
     headline, label, url, event = info
     band = (f'<section class="cta-band"><p class="cta-band-head">{escape(headline)}</p>'
-            f'<p>{pr_link(url, label, event, position="cta_band")}</p></section>')
+            f'<p>{pr_link(url, label, event, position="cta_band_" + CTA_BAND_KINDS[cta])}</p></section>')
     if cta == "sponsor":
         s_headline, s_label, s_url, s_event = ARTICLE_CTA_SPONSOR_SUB
         band += (f'<section class="cta-band cta-band-sub"><p class="cta-band-head">{escape(s_headline)}</p>'
-                 f'<p>{pr_link(s_url, s_label, s_event, "cta cta-sub", position="cta_band")}</p></section>')
+                 f'<p>{pr_link(s_url, s_label, s_event, "cta cta-sub", position="cta_band_media")}</p></section>')
     return band
 
 
