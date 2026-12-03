@@ -16,6 +16,9 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
+import postprocess
+import related
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SITE = ROOT / "site"
@@ -593,6 +596,48 @@ def shukatsu_cta_band(position="shukatsu_cta_band"):
             'onclick="window.gtag&&gtag(\'event\',\'cv_shukatsu_click\')">無料で就活相談を始める →</a></section>')
 
 
+# ---- 関連記事（pipeline/related.py）のサイト固有設定
+# 結果まとめ（日付つき速報記事）: review-<リーグ>-YYYYMMDD、関東は review-<リーグ>-secNN（節ごと）
+RELATED_NEWS_RE = r"^review-(?P<key>[a-z]+-\d)-(?:\d{8}|sec\d+)$"
+# データページ種別ごとの定番ガイド。(slug, "MM-DD", "MM-DD") は期間内だけ先頭に出す季節もの。
+# 存在しないslug・比較中ページ（pipeline/holdout.json）・別地域のガイドは自動で無視される。
+RELATED_PINS = {
+    "league": ["kanto-university-soccer-league-system", "kansai-university-soccer-league-system",
+               "tohoku-university-soccer-league-system", "hokushinetsu-university-soccer-league-system",
+               "daigaku-soccer-league-shurui-9chiku", "daigaku-soccer-kansen-houhou-guide"],
+    "standings": ["daigaku-soccer-league-nyuukaisen-chiku-hikaku", "kanto-university-soccer-league-system",
+                  "kansai-university-soccer-league-system", "tohoku-university-soccer-league-system",
+                  "hokushinetsu-university-soccer-league-system", "daigaku-soccer-kanto-league-2026-shokaku-kakutei"],
+    "schedule": [("incare-2026-schedule-guide", "11-20", "12-25"), "daigaku-soccer-nenkan-schedule-calendar",
+                 "daigaku-soccer-kansen-houhou-guide", "daigaku-soccer-incare-souridaijinhai-guide"],
+    "match": ["daigaku-soccer-kansen-houhou-guide", "soccer-offside-rule-wakariyasuku",
+              "soccer-rule-kaisei-2026-27-bukatsu-tsutaekata", "daigaku-soccerbu-senjutsu-yougo-ichiran"],
+    "team": ["daigaku-soccer-shinro-suisen-selection", "daigaku-soccerbu-gakuchika-jikopr-kakikata",
+             "daigaku-soccer-kyougou-daigaku", "daigaku-soccer-daigaku-sentaku-kijun"],
+}
+related.configure(news_re=RELATED_NEWS_RE, holdout_file=ROOT / "pipeline" / "holdout.json",
+                  pins=RELATED_PINS, skip_categories=("結果まとめ",))
+
+
+def related_scope(lg):
+    """リーグのページに出す関連記事の絞り込み条件（別地域の記事を出さない）。"""
+    region = lg["meta"]["region"]
+    return [(region, [r for r in REGION_ORDER if r != region])]
+
+
+def related_block(kind, label, articles, R, lg, page_html):
+    """データページ末尾の「関連する読みもの」。ページにすでにある記事リンクは重複させない。"""
+    news_key = re.sub(r"-\d{4}$", "", lg["code"])
+    picks = related.for_data_page(kind, label, articles, 4, news_key=news_key, scope=related_scope(lg),
+                                  exclude=related.linked_slugs(page_html))
+    if not picks:
+        return ""
+    cards = "".join(article_card(a, R) for a in picks)
+    return ('<section class="related-reads"><h2>関連する読みもの</h2>'
+            f'<div class="digest">{cards}</div>'
+            f'<p class="more"><a href="{R}articles/index.html">読みもの一覧へ →</a></p></section>')
+
+
 def sticky_bar():
     """スマホ専用の画面下固定バー（768px未満のみCSSで表示。C 2026-09-09 決定）。
 
@@ -918,6 +963,7 @@ def build_league(lg, articles):
             body += '<section><h2>順位表</h2>' + standings_table(block, entries, L) + '</section>'
     body += system_guide_note(code, R, articles)
     body += lane_note(code, "index", R)
+    body += related_block("league", league_name, articles, R, lg, body)
     write_page(code, page(R, top_ov.get("title", f'{league_name} 試合結果・日程・順位表 | サッカーマニア'), body, meta,
                           path=f"{code}/",
                           desc=top_ov.get("desc", f'{league_name}の試合結果・日程・順位表・チーム戦績を毎日更新。'),
@@ -937,6 +983,7 @@ def build_league(lg, articles):
         body += ('<section><h2>結果反映待ちの試合</h2>'
                  + match_table("".join(match_row(m, L) for m in awaiting)) + "</section>")
     body += lane_note(code, "schedule", R)
+    body += related_block("schedule", league_name, articles, R, lg, body)
     body += contact_cta(R, "schedule")
     write_page(f"{code}/schedule",
                page(R, f'試合日程・結果 | {league_name} | サッカーマニア', body, meta,
@@ -950,6 +997,7 @@ def build_league(lg, articles):
     body += '<p class="note">※順位・勝ち点は勝ち点3・分け1・敗け0の集計です。関西学生サッカー連盟は公式順位表、関東・東北・北信越は試合結果から編集部が算出した参考値です。公式発表は各連盟の発表をご確認ください。</p>'
     body += system_guide_note(code, R, articles)
     body += lane_note(code, "standings", R)
+    body += related_block("standings", league_name, articles, R, lg, body)
     body += contact_cta(R, "standings")
     write_page(f"{code}/standings",
                page(R, f'順位表 | {league_name} | サッカーマニア', body, meta,
@@ -1012,12 +1060,7 @@ def build_league(lg, articles):
                      '<th>勝-分-敗</th><th>総得点-総失点</th></tr></thead>'
                      f'<tbody>{season_rows}</tbody></table></div>'
                      '<p class="note">※順位は試合結果から編集部が算出した参考値です。</p></section>')
-        if articles:
-            art_links = "".join(
-                f'<li><a href="{R}articles/{a["slug"]}/index.html">{escape(a["title"])}</a></li>'
-                for a in articles[:3])
-            body += (f'<section><h2>読みもの</h2><ul>{art_links}</ul>'
-                     f'<p class="more"><a href="{R}articles/index.html">読みもの一覧へ →</a></p></section>')
+        body += related_block("team", team, articles, R, lg, body)
         body += contact_cta(R, "team")
         body += contact_feature_cta(R)
         body += sponsor_block()
@@ -1049,6 +1092,7 @@ def build_league(lg, articles):
         body += ('<p class="links">'
                  f'<a href="{L}clubs/{m["home_slug"]}/index.html">{escape(m["home"])}のページ</a> / '
                  f'<a href="{L}clubs/{m["away_slug"]}/index.html">{escape(m["away"])}のページ</a></p>')
+        body += related_block("match", [m["home"], m["away"]], articles, R, lg, body)
         body += contact_cta(R, "match")
         write_page(f"{code}/matches/{m['id']}",
                    page(R, match_headline(m) + f' | {lg["label"]} | サッカーマニア', body, meta,
@@ -1174,8 +1218,8 @@ def build_articles(articles, meta):
     rel = "../../"
     glossary_terms = load_glossary_terms()
     for a in articles:
-        others = [x for x in articles if x["slug"] != a["slug"]][:3]
-        related = "".join(
+        others = related.pick(a, articles, n=6)
+        related_html = "".join(
             f'<li><a href="../{x["slug"]}/index.html">{escape(x["title"])}</a></li>'
             for x in others)
         body = (f'<p class="breadcrumb"><a href="{rel}index.html">トップ</a> › '
@@ -1193,11 +1237,14 @@ def build_articles(articles, meta):
             body += TERM_TIP_SCRIPT
         body += article_cta_band(a.get("cta", "none"))
         body += shukatsu_cta_band()
-        body += f'<section><h2>あわせて読む</h2><ul>{related}</ul></section>'
+        body += f'<section><h2>あわせて読む</h2><ul>{related_html}</ul></section>'
+        jsonld = postprocess.article_jsonld(
+            a, site_name="サッカーマニア", site_url=SITE_BASE, canonical=f'{SITE_BASE}articles/{a["slug"]}/',
+            image=f"{SITE_BASE}assets/ogp.png" if (ASSETS / "ogp.png").exists() else None)
         write_page(f"articles/{a['slug']}",
                    page(rel, f'{a["title"]} | サッカーマニア', body, meta,
                         path=f'articles/{a["slug"]}/', desc=a["description"], og_type="article",
-                        sticky=sticky_bar()))
+                        extra_head=jsonld + "\n", sticky=sticky_bar()))
 
 
 def _glossary_entries():
@@ -1641,6 +1688,7 @@ table.detail td { white-space:normal; }
 .pr-tag-light { display:inline-block; background:var(--accent); color:var(--navy); font-size:.65rem;
   font-weight:700; padding:.15em .5em; border-radius:4px; margin-right:.5em;
   vertical-align:middle; letter-spacing:.02em; }
+.related-reads .digest-card h3 { font-size:.9rem; }
 
 .cat-line { font-size:.8rem; margin:.4rem 0; }
 .article { background:var(--surface); border:1px solid var(--line); border-radius:12px;
@@ -1756,6 +1804,9 @@ def main():
     build_contact(global_meta)
     build_dashboard(leagues, articles, global_meta)
     write_sitemap_and_robots()
+    postprocess.run(SITE, site_base=SITE_BASE)
+    if articles:
+        print(related.report(articles))
 
     print(f"OK: {len(_sitemap_paths)} pages ({len(leagues)} leagues) in {SITE}")
 

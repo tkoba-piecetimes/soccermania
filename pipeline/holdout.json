@@ -1,0 +1,12 @@
+{
+  "until": "2026-12-14",
+  "note": "リライト対照比較（処置・対照）の対象ページ。until より前の間、関連リンクのリンク先に選ばない",
+  "paths": [
+    "/articles/daigaku-soccer-league-shurui-9chiku/",
+    "/articles/kanto-university-soccer-league-system/",
+    "/hokushinetsu-1-2026/",
+    "/hokushinetsu-2-2026/",
+    "/articles/daigaku-soccer-tokutaisei-seido/",
+    "/articles/kansai-university-soccer-league-system/"
+  ]
+}
