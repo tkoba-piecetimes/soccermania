@@ -188,6 +188,7 @@ def build(now):
         "organizer": "日本サッカー協会・全日本大学サッカー連盟",
         "as_of": now.isoformat(timespec="seconds"),
         "sources": SOURCES,
+        "display_order": ["round3", "round2", "round1"],   # 決勝ラウンド → 強化ラウンド → 予選ラウンド
         "rounds": rounds_out,
         "entrants": ent_out,
         "byes": [{"team": e["team"], "skips": "予選ラウンド", "starts": e["start_round"]}

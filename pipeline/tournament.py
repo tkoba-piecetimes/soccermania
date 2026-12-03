@@ -8,6 +8,7 @@
   id, name, nickname, full_name, edition, year, sport（schema.orgのsport名）
   as_of      公式で内容を確かめた日時（ISO8601・必須。ページに表示する）
   sources    [{label, url}]（必須。ページに出典として表示する）
+  display_order  ラウンドidの表示順（任意。読者の関心が高い順。無ければ開催順）
   rounds     [{id, name, note,
                groups:   [{id, name, matches:[試合], standings:[順位]}]   # グループ戦（総当たり）
                knockout: [試合]}]                                        # 勝ち抜き戦・1試合制
@@ -129,25 +130,48 @@ def _result_cell(m, now):
     return '<td class="score">—</td>'
 
 
-def match_rows(matches, now, team_link, with_stage=True):
+def iter_round_matches(data):
+    """(ラウンド, 試合) の組。"""
+    for r in data["rounds"]:
+        for m in [m for g in r.get("groups", []) for m in g["matches"]] + list(r.get("knockout", [])):
+            yield r, m
+
+
+def stage_label(data, r, m, with_round=True):
+    """試合の区分。ラウンドが複数ある大会では「決勝ラウンド Aグループ 第2節」のようにラウンド名を付ける。"""
+    parts = [r["name"]] if with_round and len(data["rounds"]) > 1 else []
+    parts += [x for x in (m.get("group"), m.get("stage")) if x]
+    return " ".join(parts)
+
+
+def display_rounds(data):
+    """表示するラウンドの順。data["display_order"]（ラウンドidの並び）があればそれに従い、無ければ開催順。"""
+    order = data.get("display_order")
+    if not order:
+        return list(data["rounds"])
+    by_id = {r["id"]: r for r in data["rounds"]}
+    return [by_id[i] for i in order if i in by_id] + [r for r in data["rounds"] if r["id"] not in order]
+
+
+def match_rows(matches, now, team_link, label=None):
+    """label: 試合 -> 区分の文字列（None なら区分の列を出さない）。"""
     rows = []
     for m in sorted(matches, key=_sort_key):
-        stage = " ".join(x for x in (m.get("group"), m.get("stage")) if x)
         t = escape(m.get("time") or "未定")
         rows.append(
             f'<tr><td>{escape(date_jp(m.get("date")))}</td><td>{t}</td>'
-            + (f'<td>{escape(stage)}</td>' if with_stage else "")
+            + (f'<td>{escape(label(m))}</td>' if label else "")
             + f'<td>{_team_cell(m, "home", team_link)} vs {_team_cell(m, "away", team_link)}</td>'
             + _result_cell(m, now)
             + f'<td class="venue">{escape(m.get("venue") or "会場未定")}</td></tr>')
     return "".join(rows)
 
 
-def match_table(matches, now, team_link, with_stage=True):
-    stage_th = "<th>区分</th>" if with_stage else ""
+def match_table(matches, now, team_link, label=None):
+    stage_th = "<th>区分</th>" if label else ""
     return (f'<div class="tbl"><table><thead><tr><th>日付</th><th>時間</th>{stage_th}'
             '<th>対戦</th><th>スコア</th><th>会場</th></tr></thead>'
-            f'<tbody>{match_rows(matches, now, team_link, with_stage)}</tbody></table></div>')
+            f'<tbody>{match_rows(matches, now, team_link, label)}</tbody></table></div>')
 
 
 def standings_table(rows, team_link):
@@ -199,19 +223,19 @@ def overview_html(data):
 
 
 def next_html(data, now, team_link):
-    upcoming = [m for m in iter_matches(data) if status(m, now) in ("upcoming", "tbd")]
-    if not upcoming:
+    pairs = {id(m): (r, m) for r, m in iter_round_matches(data) if status(m, now) in ("upcoming", "tbd")}
+    if not pairs:
         return ""
-    picks = sorted(upcoming, key=_sort_key)[:NEXT_LIMIT]
+    picks = sorted((m for _, m in pairs.values()), key=_sort_key)[:NEXT_LIMIT]
     return ('<section><h2>次の試合</h2>'
-            + match_table(picks, now, team_link)
+            + match_table(picks, now, team_link, label=lambda m: stage_label(data, pairs[id(m)][0], m))
             + '<p class="note">組み合わせが決まっていない準決勝・決勝は、前のラウンドの結果が出た後に校名が入ります。</p></section>')
 
 
 def results_html(data, now, team_link):
     out = '<section><h2>結果（ラウンド別）</h2>'
     byes = data.get("byes", [])
-    for r in data["rounds"]:
+    for r in display_rounds(data):
         ms = [m for g in r.get("groups", []) for m in g["matches"]] + list(r.get("knockout", []))
         out += f'<h3>{escape(r["name"])}</h3>'
         if r.get("note"):
@@ -224,22 +248,20 @@ def results_html(data, now, team_link):
             for skips, teams in by_skip.items():
                 out += (f'<p class="note">{escape(skips)}を免除され、{escape(r["name"])}から出場: '
                         + escape("・".join(teams)) + "</p>")
-        out += match_table(ms, now, team_link, with_stage=bool(r.get("groups") or any(m.get("stage") for m in ms)))
+        has_label = bool(r.get("groups") or any(m.get("stage") for m in ms))
+        out += match_table(ms, now, team_link,
+                           label=(lambda m, r=r: stage_label(data, r, m, with_round=False)) if has_label else None)
+        out += standings_html(r, team_link)
     return out + "</section>"
 
 
-def standings_html(data, team_link):
-    parts = []
-    for r in data["rounds"]:
-        for g in r.get("groups", []):
-            if g.get("standings"):
-                parts.append(f'<h3>{escape(r["name"])} {escape(g["name"])}</h3>'
-                             + standings_table(g["standings"], team_link))
+def standings_html(r, team_link):
+    """1つのラウンドのグループ順位。そのラウンドの試合表のすぐ下に置く。"""
+    parts = [f'<h4>{escape(r["name"])} {escape(g["name"])} 順位</h4>' + standings_table(g["standings"], team_link)
+             for g in r.get("groups", []) if g.get("standings")]
     if not parts:
         return ""
-    return ('<section><h2>グループ順位</h2>'
-            '<p class="note">順位・勝点は公式発表の値です（勝点は勝利3・引き分け1・敗戦0）。</p>'
-            + "".join(parts) + "</section>")
+    return '<p class="note">順位・勝点は公式発表の値です（勝点は勝利3・引き分け1・敗戦0）。</p>' + "".join(parts)
 
 
 def entrants_html(data, team_link):
@@ -274,11 +296,13 @@ def jsonld(data, site_url, canonical, team_label=lambda n: n):
     first, last = _span_text(data)
     final = _final(data)
     sub = []
+    rm = {id(m): r for r, m in iter_round_matches(data)}
     for m in sorted(iter_matches(data), key=_sort_key):
         if not (m.get("date") and m.get("home") and m.get("away")):
             continue
+        label = stage_label(data, rm[id(m)], m)
         ev = {"@type": "SportsEvent",
-              "name": f'{data["nickname"]}{data["year"]} {m["home"]} vs {m["away"]}',
+              "name": f'{data["nickname"]}{data["year"]} {label + " " if label else ""}{m["home"]} vs {m["away"]}',
               "startDate": f'{m["date"]}T{m["time"]}:00+09:00' if m.get("time") else m["date"],
               "homeTeam": {"@type": "SportsTeam", "name": team_label(m["home"])},
               "awayTeam": {"@type": "SportsTeam", "name": team_label(m["away"])},
@@ -301,6 +325,7 @@ def jsonld(data, site_url, canonical, team_label=lambda n: n):
 
 
 def render_sections(data, now, team_link=None):
-    """概要 → 次の試合 → 結果 → グループ順位 → 出場校 の本文（出典は sources_html を最後に付ける）。"""
+    """概要 → 次の試合 → 結果（ラウンド別。グループ順位は各ラウンドの試合表の下）→ 出場校 の本文
+    （出典は sources_html を最後に付ける）。"""
     return (overview_html(data) + next_html(data, now, team_link) + results_html(data, now, team_link)
-            + standings_html(data, team_link) + entrants_html(data, team_link))
+            + entrants_html(data, team_link))

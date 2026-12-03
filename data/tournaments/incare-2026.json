@@ -21,6 +21,11 @@
    "url": "https://www.jufa.jp/news/news_incolle.php"
   }
  ],
+ "display_order": [
+  "round3",
+  "round2",
+  "round1"
+ ],
  "rounds": [
   {
    "id": "round1",

@@ -54,6 +54,24 @@ class Status(unittest.TestCase):
         self.assertEqual(tournament.status(match(1, "A", "B", hs=0, as_=0), datetime(2027, 1, 1, tzinfo=JST)), "finished")
         self.assertEqual(tournament.status(match(1, "A", "B", date=None, time=None), datetime(2026, 12, 1, tzinfo=JST)), "tbd")
 
+    def test_utc_clock_is_converted_to_jst(self):
+        from datetime import timezone
+        m = match(1, "A", "B", date="2026-12-04", time="11:00")   # 日本時間 11:00 開始
+        utc = timezone.utc
+        self.assertEqual(tournament.status(m, datetime(2026, 12, 4, 1, 0, tzinfo=utc)), "upcoming")    # 日本時間 10:00
+        self.assertEqual(tournament.status(m, datetime(2026, 12, 4, 4, 30, tzinfo=utc)), "upcoming")   # 13:30 は試合後の3時間以内
+        self.assertEqual(tournament.status(m, datetime(2026, 12, 4, 5, 30, tzinfo=utc)), "pending")    # 14:30
+        late = match(1, "A", "B", date="2026-12-04", time="14:00")
+        self.assertEqual(tournament.status(late, datetime(2026, 12, 3, 16, 0, tzinfo=utc)), "upcoming")  # 日本時間 12/4 01:00
+        html = tournament.next_html(sample(), datetime(2026, 12, 3, 5, 0, tzinfo=utc), None)  # 日本時間 12/3 14:00
+        self.assertNotIn("<td>2 - 1", html)
+
+    def test_pending_match_leaves_next_list(self):
+        data = sample()
+        now = datetime(2026, 12, 3, 20, 0, tzinfo=JST)   # No.6（12/3 11:00）は3時間を過ぎている
+        html = tournament.next_html(data, now, None)
+        self.assertNotIn("12月3日", html)
+
     def test_time_unknown_waits_until_end_of_day(self):
         m = match(1, "A", "B", date="2026-12-01", time=None)
         self.assertEqual(tournament.status(m, datetime(2026, 12, 1, 22, tzinfo=JST)), "upcoming")
@@ -79,7 +97,33 @@ class Render(unittest.TestCase):
         self.assertIn("No.7の勝者", html)                    # 未確定の枠はラベルで出す
         self.assertIn("1回戦を免除され、決勝ラウンドから出場: A大学", html)
         self.assertIn('<a href="../t/">A大学</a>', html)
-        self.assertIn("グループ順位", html)
+        self.assertIn("決勝ラウンド Aグループ 順位", html)
+
+    def test_next_label_has_round_name_only_when_multiple_rounds(self):
+        data = sample()
+        html = tournament.next_html(data, datetime(2026, 12, 2, 12, 0, tzinfo=JST), None)
+        self.assertIn("決勝ラウンド Aグループ 第1節", html)
+        self.assertIn("1回戦", html)
+        data["rounds"] = data["rounds"][1:]
+        html = tournament.next_html(data, datetime(2026, 12, 2, 12, 0, tzinfo=JST), None)
+        self.assertIn("Aグループ 第1節", html)
+        self.assertNotIn("決勝ラウンド Aグループ", html)
+
+    def test_jsonld_names_include_round(self):
+        body = json.loads(tournament.jsonld(sample(), "https://s.jp/", "https://s.jp/x/").split(">", 1)[1].rsplit("<", 1)[0])
+        names = [e["name"] for e in body["subEvent"]]
+        self.assertIn("全国2026 決勝ラウンド Aグループ 第1節 A大学 vs C大学", names)
+        self.assertIn("全国2026 1回戦 A大学 vs B大学", names)
+
+    def test_display_order_and_standings_next_to_round(self):
+        data = sample()
+        data["display_order"] = ["r2", "r1"]
+        html = tournament.results_html(data, self.now, None)
+        self.assertLess(html.index("<h3>決勝ラウンド</h3>"), html.index("<h3>1回戦</h3>"))
+        self.assertLess(html.index("決勝ラウンド Aグループ 順位"), html.index("<h3>1回戦</h3>"))
+        del data["display_order"]
+        html = tournament.results_html(data, self.now, None)
+        self.assertLess(html.index("<h3>1回戦</h3>"), html.index("<h3>決勝ラウンド</h3>"))
 
     def test_next_matches_exclude_finished(self):
         html = tournament.next_html(sample(), datetime(2026, 12, 2, 12, 0, tzinfo=JST), None)
