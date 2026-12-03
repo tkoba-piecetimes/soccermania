@@ -62,6 +62,9 @@ GDで扱われるテーマは、大きく次のような傾向に分けられま
 
 GDは練習量がそのまま結果に出やすい選考形式です。友人や同じ就活仲間と模擬GDを行い、役割を変えながら進め方に慣れておくと、本番でも落ち着いて立ち回れるようになります。就活エージェントが開催するGD練習会や模擬選考に参加するのも、他大学の学生との進め方の違いを知る機会になります。エントリーシートの整理方法は[大学サッカー部の経験でガクチカ・自己PRを書くコツ](https://soccermania.jp/articles/daigaku-soccerbu-gakuchika-jikopr-kakikata/)、面接での伝え方は[サッカー部の経験を就活の面接でどう伝える？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-mensetsu-taisaku/)もあわせて参考にしてください。
 
+<!-- index-lane-link -->
+GDと同じく選考の入り口になる適性検査については、[大学サッカー部員のSPI対策はいつから？部活と両立する勉強法とスケジュール](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-spi-taisaku/)で、部活と両立しながら進める勉強法を紹介しています。
+
 ## 就活支援サービスを頼るという選択肢
 
 GDでの立ち回りは、一人で練習するよりも第三者からフィードバックを受けた方が改善点に気づきやすくなります。体育会学生向けの就活支援サービス「[ツナカレ](https://shukatsu.tunakare.jp/)」では、体育会出身の学生に向けてGDや面接対策の相談ができますので、練習相手が見つからないときの選択肢の一つとして検討してみてください。
