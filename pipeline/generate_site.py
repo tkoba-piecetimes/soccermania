@@ -1094,11 +1094,26 @@ LEAGUE_TOP_OVERRIDES = {
 }
 
 
+# リーグごとの回戦数（同じ組が何回当たるか）。ここに無いリーグは、組ごとの試合数の最頻値を使う
+LEAGUE_ROUNDS = {"kanto-1": 2, "kanto-2": 2, "kansai-1": 2, "kansai-2": 2,
+                 "tohoku-1": 2, "tohoku-2": 1, "hokushinetsu-1": 2, "hokushinetsu-2": 1}
+
+
+def league_rounds(lg, pair_counts):
+    known = LEAGUE_ROUNDS.get(lg["code"].rsplit("-", 1)[0])
+    if known:
+        return known
+    counts = list(pair_counts)
+    return max(sorted(set(counts)), key=counts.count) if counts else 1
+
+
 def hoshitori_skip_reasons(lg):
-    """元データに重複の疑いがあるリーグでは星取表を出さない。当たった条件のリストを返す（空なら出してよい）。
+    """元データに重複・欠けの疑いがあるリーグ・ブロックでは星取表を出さない。当たった条件のリストを返す（空なら出してよい）。
     (a) 順位表に同じ slug の行が2回以上ある（表記違いの重複）
-    (b) 同じ組の試合数が、そのリーグの回戦数（組ごとの試合数の最頻値）を超えている
-    (c) 同じ組に、スコアが同じで片方だけ日付が無い試合がある（日付つきと tbd- の重複の疑い）"""
+    (b) どの組も試合数が回戦数以下であること（超える組がある）
+    (c) 同じ組に、スコアが同じで日付の有無だけが違う試合がある（日付つきと tbd- の重複の疑い）
+    (d) 日付なしの試合がある（星取表のセルは日付順に並べる）
+    (e) シーズンが終わっているリーグで、全チームの試合数が同じでない（公式に試合が無い組は、注記つきで数から外す）"""
     reasons = []
     for entries in lg["standings"].values():
         slugs = [e["slug"] for e in entries]
@@ -1109,10 +1124,9 @@ def hoshitori_skip_reasons(lg):
     for m in lg["matches"]:
         pairs.setdefault(frozenset((m["home_slug"], m["away_slug"])), []).append(m)
     if pairs:
-        counts = [len(v) for v in pairs.values()]
-        mode = max(sorted(set(counts)), key=counts.count)
-        if any(n > mode for n in counts):
-            reasons.append(f"(b) 同じ組の試合数が回戦数（{mode}）を超えている組がある")
+        rounds = league_rounds(lg, [len(v) for v in pairs.values()])
+        if any(len(v) > rounds for v in pairs.values()):
+            reasons.append(f"(b) 同じ組の試合数が回戦数（{rounds}）を超えている組がある")
     for k, ms in pairs.items():
         first = sorted(k)[0]
         def sc(m):
@@ -1121,7 +1135,42 @@ def hoshitori_skip_reasons(lg):
         if any(not m["date"] and sc(m) in dated for m in ms):
             reasons.append("(c) 同じ組に、スコアが同じで日付が無い試合がある")
             break
+    if any(not m["date"] for m in lg["matches"]):
+        reasons.append("(d) 日付なしの試合がある")
+    meta = lg.get("meta", {})
+    if meta.get("season_complete"):
+        games = {}
+        for m in lg["matches"]:
+            for slug in (m["home_slug"], m["away_slug"]):
+                games[slug] = games.get(slug, 0) + 1
+        for leg in meta.get("missing_legs", []):   # 公式に試合が無い組は、数から外す
+            for slug in (leg["home_slug"], leg["away_slug"]):
+                games[slug] = games.get(slug, 0) + leg["expected"] - leg["played"]
+        if len(set(games.values())) > 1:
+            reasons.append("(e) シーズン終了後なのに、チームごとの試合数がそろっていない")
     return reasons
+
+
+def missing_leg_matches(lg):
+    """公式の結果一覧に掲載の無い試合（meta の missing_legs）を、星取表で注記つきのマスにするための void の試合にする。"""
+    out = []
+    for leg in lg.get("meta", {}).get("missing_legs", []):
+        for _ in range(leg["expected"] - leg["played"]):
+            out.append({"date": None, "home": leg["home_slug"], "away": leg["away_slug"],
+                        "home_score": None, "away_score": None, "status": "void",
+                        "url": None, "label": "公式の結果一覧に掲載なし"})
+    return out
+
+
+def missing_legs_note(lg):
+    """順位表ページの注記。公式の結果一覧に掲載の無い試合があるとき、その組と、順位が公式と異なる場合があることを書く。"""
+    legs = lg.get("meta", {}).get("missing_legs", [])
+    if not legs:
+        return ""
+    items = "、".join(f'{leg["home"]} 対 {leg["away"]}' for leg in legs)
+    return ('<p class="note">※公式の結果一覧に掲載の無い試合があります（' + escape(items) + '）。'
+            'この試合を含まない集計のため、順位が公式の最終順位と異なる場合があります。'
+            '星取表では「公式の結果一覧に掲載なし」と表示しています。</p>')
 
 
 def standings_nav_blocks(lg, L, today):
@@ -1146,6 +1195,7 @@ def standings_nav_blocks(lg, L, today):
             ms.append({"date": m["date"] or None, "home": m["home_slug"], "away": m["away_slug"],
                        "home_score": m.get("home_score"), "away_score": m.get("away_score"), "status": status,
                        "url": f'{L}matches/{m["id"]}/index.html', "label": m.get("note") or None})
+        ms += [m for m in missing_leg_matches(lg) if m["home"] in seen and m["away"] in seen]
         blocks.append({"name": name, "teams": teams, "matches": ms})
     leagues = [{"label": o["label"], "url": f'{L}../{o["code"]}/standings/index.html',
                 "family": (o["meta"].get("region"), o["meta"].get("group")), "self": o["code"] == lg["code"]}
@@ -1259,6 +1309,7 @@ def build_league(lg, articles):
         if entries:
             body += standings_table(block, entries, L)
     body += '<p class="note">※順位・勝ち点は勝ち点3・分け1・敗け0の集計です。関西学生サッカー連盟は公式順位表、関東・東北・北信越は試合結果から編集部が算出した参考値です。公式発表は各連盟の発表をご確認ください。</p>'
+    body += missing_legs_note(lg)
     body += system_guide_note(code, R, articles)
     body += lane_note(code, "standings", R)
     if nav is not None:
@@ -1370,9 +1421,39 @@ def build_league(lg, articles):
                         extra_head=jsonld_sports_event(m, league_name),
                         subnav=sub, page_type="match"))
 
+    build_match_redirects(lg)
+
     # ---- records
     if lg["has_records"]:
         build_records(lg)
+
+
+def build_match_redirects(lg):
+    """data/leagues/<リーグ>/redirects.json（旧い試合ページの id → 今の id）にある旧 URL に、
+    今の試合ページへ転送する小さなページを置く。検索結果に出さない（noindex）・サイトマップに載せない。"""
+    f = DATA / "leagues" / lg["code"] / "redirects.json"
+    if not f.exists():
+        return
+    ids = {m["id"] for m in lg["matches"]}
+    for old, new in sorted(json.loads(f.read_text(encoding="utf-8")).items()):
+        if old in ids or new not in ids:
+            continue
+        target = f'{SITE_BASE}{lg["code"]}/matches/{new}/'
+        write_page(f'{lg["code"]}/matches/{old}', "\n".join([
+            '<!DOCTYPE html>',
+            '<html lang="ja">',
+            '<head>',
+            '<meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1">',
+            '<title>試合ページは移動しました | サッカーマニア</title>',
+            '<meta name="robots" content="noindex, follow">',
+            f'<link rel="canonical" href="{escape(target)}">',
+            f'<meta http-equiv="refresh" content="0; url=../{escape(new)}/">',
+            '</head>',
+            '<body>',
+            f'<p>この試合のページは<a href="../{escape(new)}/">こちら</a>に移動しました。</p>',
+            '</body>',
+            '</html>', ""]))
 
 
 def build_records(lg):

@@ -169,7 +169,7 @@ class SiteIntegration(unittest.TestCase):
         team = gs.add_standings_back_link('<p class="lead">X 所属。</p>', "team", "../../", "/lg/clubs/a/")
         self.assertIn('data-position="team_to_standings"', team)
 
-    def test_nav_blocks_keep_dateless_played(self):
+    def test_nav_blocks_skip_hoshitori_but_keep_recent_for_dateless(self):
         gs = self.gs
         saved = list(gs._standings_leagues)
         gs._standings_leagues[:] = [{"code": "lg", "label": "L", "meta": {"region": "r", "group": "g"}}]
@@ -183,9 +183,7 @@ class SiteIntegration(unittest.TestCase):
             out = gs.standings_nav_blocks(lg, "../", "2026-12-04")
         finally:
             gs._standings_leagues[:] = saved
-        self.assertEqual(out["hoshitori"].count('<th scope="row">'), 2)      # チームごとに1行
-        self.assertIn("○ 2–1", out["hoshitori"])
-        self.assertIn("△ 0–0", out["hoshitori"])                              # 日付なしの実施済みも表に出る
+        self.assertEqual(out["hoshitori"], "")                               # 日付なしの試合があれば星取表は出さない
         self.assertIn("最終節の結果", out["recent"])
         self.assertNotIn("tbd-b-vs-a", out["recent"])                        # 日付なしは直近の結果に入れない
 
@@ -214,6 +212,44 @@ class SiteIntegration(unittest.TestCase):
         # 日付なしでもスコアが違えば重複とはしない
         r = gs.hoshitori_skip_reasons(self._lg(["a", "b"], [("1", "2026-10-01", "a", "b", 1, 0), ("tbd", None, "b", "a", 0, 3)]))
         self.assertFalse(any(x.startswith("(c)") for x in r))
+
+    def test_hoshitori_skip_undated_and_unequal_games_after_season(self):
+        gs = self.gs
+        full = [("1", "2026-10-01", "a", "b", 1, 0), ("2", "2026-10-08", "b", "a", 2, 2),
+                ("3", "2026-10-01", "a", "c", 1, 0), ("4", "2026-10-08", "c", "a", 0, 0),
+                ("5", "2026-10-01", "b", "c", 1, 0), ("6", "2026-10-08", "c", "b", 0, 3)]
+        lg = self._lg(["a", "b", "c"], full)
+        lg["meta"] = {"season_complete": True}
+        self.assertEqual(gs.hoshitori_skip_reasons(lg), [])
+        # (d) 日付なしの試合がある
+        undated = self._lg(["a", "b", "c"], full[:-1] + [("tbd", None, "c", "b", 0, 3)])
+        self.assertTrue(any(x.startswith("(d)") for x in gs.hoshitori_skip_reasons(undated)))
+        # (e) シーズン終了後に試合数がそろわない。終了前（season_complete なし）は見ない
+        short = self._lg(["a", "b", "c"], full[:-1])
+        short["meta"] = {"season_complete": True}
+        self.assertTrue(any(x.startswith("(e)") for x in gs.hoshitori_skip_reasons(short)))
+        short["meta"] = {}
+        self.assertEqual(gs.hoshitori_skip_reasons(short), [])
+        # 公式に試合が無い組を記録していれば、その分は数から外し、星取表のマスに注記が出る
+        short["meta"] = {"season_complete": True, "missing_legs": [
+            {"home": "c大", "away": "b大", "home_slug": "c", "away_slug": "b", "played": 1, "expected": 2}]}
+        self.assertEqual(gs.hoshitori_skip_reasons(short), [])
+        self.assertEqual(len(gs.missing_leg_matches(short)), 1)
+        self.assertIn("公式の結果一覧に掲載の無い試合", gs.missing_legs_note(short))
+
+    def test_missing_leg_cell_has_note(self):
+        gs = self.gs
+        saved = list(gs._standings_leagues)
+        gs._standings_leagues[:] = [{"code": "lg", "label": "L", "meta": {}}]
+        try:
+            lg = self._lg(["a", "b"], [("1", "2026-10-01", "a", "b", 1, 0)])
+            lg["meta"] = {"missing_legs": [{"home": "a", "away": "b", "home_slug": "a", "away_slug": "b",
+                                            "played": 1, "expected": 2}]}
+            out = gs.standings_nav_blocks(lg, "../", "2026-12-04")
+        finally:
+            gs._standings_leagues[:] = saved
+        self.assertIn("○ 1–0", out["hoshitori"])
+        self.assertIn("公式の結果一覧に掲載なし", out["hoshitori"])
 
     def test_nav_blocks_omit_hoshitori_only(self):
         gs = self.gs

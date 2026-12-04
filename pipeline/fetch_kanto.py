@@ -53,6 +53,21 @@ common.compute_standings で試合結果から自前集計する（勝点3・分
 
 このレポートに掲載されるのは消化済み試合のみ。未消化カードの将来日程は掲載されないため、
 本スクリプトも将来日程の先取りはしない（節が公開され次第、日次Actionsで自動反映される）。
+
+【公式ニュース（結果）の取り込みと突き合わせ】
+連盟サイトのニュース（/news/）には、節ごとの「【結果】…リーグ戦 第N節」記事がある。レポートが
+未掲載の節（最終節など）の結果がここにあるため、取得元に加える（`fetch_news_articles`）。
+読んだ記事は data/leagues/_cache/kanto-news-<年>.json に保存し、2回目からは未読の記事だけを取りにいく。
+レポートとニュースは「ホーム・アウェイ・スコア」で突き合わせる（`reconcile_with_news`）。
+- ニュースにだけある試合は追加する。
+- 日付の無い試合には、ニュースの日付（本文の節見出し、無ければ掲載日）を入れる。
+- 同じカードでスコアが食い違うときはレポート側を残して警告を出す。
+さらにレポートの掲載ミスを次の規則で整理する。
+- 規則1: ホーム・アウェイ・スコア・前後半・得点者がすべて同じ行が別の節にもあれば、あとの節の行を捨てる。
+- 規則2: 1つの節の中で同じチームが2回出たら、公式ニュースに無いほうを捨てる。
+- 規則3: 同じ向き・同じスコアで日付なしと日付ありが並んだら1試合として扱い、日付ありを残す。
+公式ニュースに全試合終了の記事（最終順位つき）があれば season_complete を立て、順位を最終順位と照合する。
+試合数が足りない組（missing_legs）は、足さずに meta.json に記録し、ページ側で注記する。
 """
 import html as html_lib
 import json
@@ -81,6 +96,7 @@ SECTION_RE = re.compile(r"全試合結果と得点者(.*?)<style", re.DOTALL)
 P_RE = re.compile(r"<p>(.*?)</p>", re.DOTALL)
 BR_RE = re.compile(r"<br\s*/?>")
 DATE_HEADER_RE = re.compile(r"<strong>■(\d{1,2})月(\d{1,2})日")
+SCORER_HEAD_RE = re.compile(r"得\s*点\s*者")
 MATCH_RE = re.compile(
     r"^\s*(?P<home>.+?)\s*(?P<hs>\d+)\((?P<h1>\d+)-(?P<h2>\d+)\)(?P<as_>\d+)\s*(?P<away>.+?)\s*$")
 
@@ -191,9 +207,10 @@ def parse_section(html: str, category_label: str, url: str) -> list[dict]:
         if dm:
             raw.append(("header", (int(dm.group(1)), int(dm.group(2)))))
             continue
-        text = BR_RE.sub("\n", p_html)
-        line = strip_tags(text.split("得点者", 1)[0])
-        line = line.replace("　", " ").strip()
+        text = strip_tags(BR_RE.sub("\n", p_html))
+        head, *rest = SCORER_HEAD_RE.split(text, maxsplit=1)
+        scorers = re.sub(r"\s+", "", rest[0]) if rest else ""
+        line = head.replace("　", " ").strip()
         if not line:
             continue
         mm = MATCH_RE.match(line)
@@ -204,7 +221,8 @@ def parse_section(html: str, category_label: str, url: str) -> list[dict]:
         away = normalize_team_name(mm.group("away"))
         if not home or not away:
             continue
-        raw.append(("match", (home, away, int(mm.group("hs")), int(mm.group("as_")))))
+        raw.append(("match", (home, away, int(mm.group("hs")), int(mm.group("as_")),
+                              (int(mm.group("h1")), int(mm.group("h2"))), scorers)))
 
     match_payloads = [p for k, p in raw if k == "match"]
     n_matches = len(match_payloads)
@@ -244,7 +262,7 @@ def parse_section(html: str, category_label: str, url: str) -> list[dict]:
             dated = [(None, p, MULTI_DATE_NOTE) for p in match_payloads]
 
     matches = []
-    for d_iso, (home, away, hs, as_), note in dated:
+    for d_iso, (home, away, hs, as_, half, scorers), note in dated:
         matches.append({
             "id": f"{d_iso or 'tbd'}-{slug_for(home)}-vs-{slug_for(away)}",
             "date": d_iso,
@@ -259,9 +277,392 @@ def parse_section(html: str, category_label: str, url: str) -> list[dict]:
             "home_score": hs,
             "away_score": as_,
             "note": note,
+            "_raw": {"half": half, "scorers": scorers},
         })
     return matches
 
+
+# ---------------------------------------------------------------- 公式ニュースの結果（取得元の追加）
+
+NEWS_INDEX = f"{BASE}/news/"
+NEWS_DETAIL = f"{BASE}/news/detail/{{id}}/"
+NEWS_CACHE = DATA_DIR / "_cache" / f"kanto-news-{CURRENT_SEASON}.json"
+NEWS_MAX_PAGES = 40
+
+NEWS_ITEM_RE = re.compile(r'<li class="newsCardList02_item">(.*?)</li><!-- /\.newsCardList02_item -->', re.S)
+NEWS_LINK_RE = re.compile(
+    r'<a href="/news/detail/(\d+)[^"]*"[^>]*class="newsCardList02_title">\s*<span>(?:<u>)?(.*?)(?:</u>)?</span>', re.S)
+NEWS_DATE_RE = re.compile(r'<time class="(?:newsCardList02_date|pageHeader02_date)">(\d{4})/(\d{2})/(\d{2})</time>')
+NEWS_BODY_RE = re.compile(r'<div class="postArticle">(.*?)</div><!-- /\.postArticle -->', re.S)
+NEWS_DIV_MARK_RE = re.compile(r"【([123])部リーグ】")   # 全角数字は FULLWIDTH_DIGITS で半角にしてから探す
+FULLWIDTH_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789")
+NEWS_DAY_HEADER_RE = re.compile(r"[■◾◼▪●◆]️?\s*第\d+節[\s　]*(\d{1,2})月(\d{1,2})日")
+
+# 公式ニュースの略称 → 正式名（公式ニュース・得点者欄で確認できたもの）
+TEAM_ABBREVIATIONS = {
+    "日体大": "日本体育大学", "桐蔭大": "桐蔭横浜大学", "法大": "法政大学", "駒大": "駒澤大学",
+    "中大": "中央大学", "明大": "明治大学", "早大": "早稲田大学", "日大": "日本大学",
+    "国士大": "国士舘大学", "産能大": "産業能率大学", "関東大": "関東学院大学", "東国大": "東京国際大学",
+    "明学大": "明治学院大学", "拓大": "拓殖大学", "慶大": "慶應義塾大学", "神大": "神奈川大学",
+    "専大": "専修大学", "流経大": "流通経済大学",
+}
+
+
+def is_league_news_title(title: str) -> bool:
+    """リーグ戦（1部・2部・3部をまとめた結果）の「【結果】」記事の題名か。参入戦・プレーオフ・他大会は対象外。"""
+    return ("【結果】" in title and f"JR東日本カップ{CURRENT_SEASON}" in title
+            and "関東大学サッカーリーグ戦" in title)
+
+
+def parse_news_list(html: str) -> list[dict]:
+    """ニュース一覧の1ページから、記事番号と題名を取り出す。"""
+    items = []
+    for block in NEWS_ITEM_RE.findall(html):
+        m = NEWS_LINK_RE.search(block)
+        if m:
+            items.append({"id": m.group(1), "title": strip_tags(m.group(2)).strip()})
+    return items
+
+
+def parse_news_article(html: str) -> dict | None:
+    """記事ページから、掲載日（YYYY-MM-DD）と本文（改行つきの文字列）を取り出す。"""
+    body = NEWS_BODY_RE.search(html)
+    if not body:
+        return None
+    text = re.sub(r"<br\s*/?>|</p>|</div>", "\n", body.group(1))
+    text = strip_tags(text).replace("\xa0", " ")
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    dm = NEWS_DATE_RE.search(html)
+    posted = f"{dm.group(1)}-{dm.group(2)}-{dm.group(3)}" if dm else None
+    return {"date": posted, "text": text}
+
+
+def load_news_cache() -> dict:
+    try:
+        data = json.loads(NEWS_CACHE.read_text(encoding="utf-8"))
+        if data.get("version") == 1 and isinstance(data.get("articles"), dict):
+            return data
+    except (OSError, ValueError):
+        pass
+    return {"version": 1, "articles": {}}
+
+
+def save_news_cache(cache: dict) -> None:
+    NEWS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    NEWS_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+
+
+def fetch_news_articles() -> dict[str, dict]:
+    """リーグ戦の結果ニュースを 記事番号 -> {date, title, text} で返す。
+    読んだ記事は data/leagues/_cache/ に保存し、2回目からは未読の記事だけを取りにいく。
+    一覧は新しい順に読み、すでに読んだ記事に当たったページで止める（初回は節の開始前まで）。
+    取得に失敗したら、読めた分（と保存済みの分）だけを返す。"""
+    cache = load_news_cache()
+    articles: dict = cache["articles"]
+    had_cache = bool(articles)
+    candidates: list[dict] = []
+    try:
+        for page_no in range(1, NEWS_MAX_PAGES + 1):
+            items = parse_news_list(fetch(f"{NEWS_INDEX}?page={page_no}"))
+            if not items:
+                break
+            hits = [i for i in items if is_league_news_title(i["title"])]
+            candidates.extend(hits)
+            if had_cache and any(i["id"] in articles for i in hits):
+                break
+    except Exception as e:
+        print(f"[warn] 公式ニュース一覧の取得に失敗しました（{e}）。保存済みの記事だけを使います", file=sys.stderr)
+    new = [i for i in candidates if i["id"] not in articles]
+    for item in new:
+        try:
+            art = parse_news_article(fetch(NEWS_DETAIL.format(id=item["id"])))
+        except Exception as e:
+            print(f"[warn] 公式ニュース {item['id']} の取得に失敗しました（{e}）", file=sys.stderr)
+            continue
+        if art is None or not art["date"]:
+            print(f"[warn] 公式ニュース {item['id']} の本文または掲載日が読めません", file=sys.stderr)
+            continue
+        articles[item["id"]] = {"date": art["date"], "title": item["title"], "text": art["text"]}
+    if new:
+        save_news_cache(cache)
+    print(f"  公式ニュース: 結果記事{len(articles)}本（今回の取得{len(new)}本）")
+    return articles
+
+
+def team_name_variants(team: str) -> set[str]:
+    """公式ニュースで使われうる呼び方（正式名・「大学」を「大」にした形・略称）。"""
+    names = {team}
+    if team.endswith("大学"):
+        names.add(team[:-1])
+    names.update(k for k, v in TEAM_ABBREVIATIONS.items() if v == team)
+    if team == "駒澤大学":
+        names.add("駒澤学大")
+    return names
+
+
+def news_match_re(teams: set[str]) -> tuple[re.Pattern, dict[str, str]]:
+    """部の所属チームの名前だけを探す「チーム名 数(数-数)数 チーム名」の正規表現と、呼び名→正式名の表。"""
+    lookup = {}
+    for t in teams:
+        for n in team_name_variants(t):
+            lookup[n] = t
+    alt = "|".join(re.escape(n) for n in sorted(lookup, key=len, reverse=True))
+    pat = re.compile(
+        rf"(?P<home>{alt})\s*(?P<hs>\d+)\s*[(（]\s*(?P<h1>\d+)\s*[-－ー]\s*(?P<h2>\d+)\s*[)）]\s*(?P<as_>\d+)\s*(?P<away>{alt})")
+    return pat, lookup
+
+
+def division_spans(text: str) -> dict[int, list[tuple[int, int]]]:
+    """本文のうち「【N部リーグ】」から次の見出しまでの範囲（部ごと）。"""
+    marks = list(NEWS_DIV_MARK_RE.finditer(text.translate(FULLWIDTH_DIGITS)))
+    spans: dict[int, list[tuple[int, int]]] = {}
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+        spans.setdefault(int(m.group(1)), []).append((m.end(), end))
+    return spans
+
+
+def parse_news_results(text: str, posted: str, teams_by_div: dict[int, set[str]]) -> dict[int, list[dict]]:
+    """結果ニュース1本の本文から、部ごとの試合（ホーム・アウェイ・スコア・日付）を取り出す。
+    日付は「◾️第4節 4月26日(日)」の見出しがあればその日、無ければ掲載日。"""
+    headers = [(m.start(), int(m.group(1)), int(m.group(2))) for m in NEWS_DAY_HEADER_RE.finditer(text)]
+    out: dict[int, list[dict]] = {}
+    for div, spans in division_spans(text).items():
+        teams = teams_by_div.get(div)
+        if not teams:
+            continue
+        pat, lookup = news_match_re(teams)
+        for start, end in spans:
+            for m in pat.finditer(text, start, end):
+                home, away = lookup[m.group("home")], lookup[m.group("away")]
+                if home == away:
+                    continue
+                d_iso = posted
+                before = [h for h in headers if h[0] < m.start()]
+                if before:
+                    d_iso = season_date_iso(before[-1][1], before[-1][2]) or posted
+                out.setdefault(div, []).append({
+                    "home": home, "away": away, "home_score": int(m.group("hs")),
+                    "away_score": int(m.group("as_")), "date": d_iso,
+                    "half": (int(m.group("h1")), int(m.group("h2")))})
+    return out
+
+
+def news_results_by_division(articles: dict[str, dict], teams_by_div: dict[int, set[str]]) -> dict[int, list[dict]]:
+    out: dict[int, list[dict]] = {}
+    for art_id in sorted(articles, key=int):
+        art = articles[art_id]
+        parsed = parse_news_results(art["text"], art["date"], teams_by_div)
+        spans = division_spans(art["text"])
+        if not parsed and (1 in spans or 2 in spans):
+            print(f"[warn] 公式ニュース {art_id}: 試合を1件も拾えませんでした（書式が変わった可能性）", file=sys.stderr)
+        for div, ms in parsed.items():
+            for m in ms:
+                m["article"] = art_id
+            out.setdefault(div, []).extend(ms)
+    return out
+
+
+OFFICIAL_RANK_RE = re.compile(r"^(優勝|準優勝|第(\d+)位)[:：]\s*([^(（\s]+)", re.M)
+
+
+def official_final_order(articles: dict[str, dict], div: int) -> list[str]:
+    """全試合終了を知らせる記事にある最終順位（部ごと）。見つからなければ空。"""
+    for art_id in sorted(articles, key=int, reverse=True):
+        text = articles[art_id]["text"]
+        if "全試合終了" not in text:
+            continue
+        m = re.search(rf"(?m)^{div}部リーグ\s*\n(.*?)(?=^\s*[123]部リーグ\s*$|^\s*$|\Z)", text, re.S)
+        if not m:
+            continue
+        names = [normalize_team_name(r.group(3)) for r in OFFICIAL_RANK_RE.finditer(m.group(1))]
+        if names:
+            return names
+    return []
+
+
+# ---------------------------------------------------------------- 重複・欠けの整理
+
+def section_order_key(url: str) -> tuple[int, int, str]:
+    """節の並び（通常節の番号順、延期分 sec_NNex は同じ番号の通常節のあと）。"""
+    name = url.rstrip("/").rsplit("/", 1)[-1]
+    m = re.match(r"sec_(\d+)(.*)$", name)
+    return (int(m.group(1)), 1 if m.group(2) else 0, name) if m else (10 ** 6, 0, name)
+
+
+def _row_key(m: dict) -> tuple:
+    return (m["home"], m["away"], m["home_score"], m["away_score"])
+
+
+def drop_repeated_rows(matches: list[dict], label: str) -> list[dict]:
+    """規則1: ホーム・アウェイ・スコア・前後半・得点者がすべて同じ行が別の節にもあれば、あとの節の行を捨てる。
+    公式の節ページに、別の節の結果一覧が重ねて載っていることがある。"""
+    seen: dict[tuple, dict] = {}
+    out = []
+    for m in matches:
+        raw = m["_raw"]
+        sig = _row_key(m) + (raw["half"], raw["scorers"])
+        first = seen.get(sig)
+        if first is not None and first["_sec"] != m["_sec"]:
+            print(f"[warn] {label}: 別の節と同じ行を重複として捨てました: "
+                  f"{m['home']} {m['home_score']}-{m['away_score']} {m['away']}"
+                  f"（{m['_sec'].rstrip('/').rsplit('/', 1)[-1]}。先に読んだのは"
+                  f" {first['_sec'].rstrip('/').rsplit('/', 1)[-1]}）", file=sys.stderr)
+            continue
+        seen.setdefault(sig, m)
+        out.append(m)
+    return out
+
+
+def drop_unconfirmed_in_section(matches: list[dict], news: list[dict], label: str) -> list[dict]:
+    """規則2: 1つの節の中で同じチームが2回出たら、公式ニュースにある試合を残し、無いほうを捨てる。
+    （ニュースで確かめられる試合が1つも無いときは何も捨てない。）"""
+    news_keys = {_row_key(n) for n in news}
+    drop: set[int] = set()
+    by_sec: dict[str, list[dict]] = {}
+    for m in matches:
+        by_sec.setdefault(m["_sec"], []).append(m)
+    for ms in by_sec.values():
+        appear: dict[str, list[dict]] = {}
+        for m in ms:
+            for t in (m["home"], m["away"]):
+                appear.setdefault(t, []).append(m)
+        for t, group in appear.items():
+            if len(group) < 2:
+                continue
+            confirmed = [m for m in group if _row_key(m) in news_keys]
+            if confirmed and len(confirmed) < len(group):
+                for m in group:
+                    if _row_key(m) not in news_keys:
+                        drop.add(id(m))
+    out = []
+    for m in matches:
+        if id(m) in drop:
+            print(f"[warn] {label}: 同じ節に同じチームが2回あり、公式ニュースに無いほうを捨てました: "
+                  f"{m['home']} {m['home_score']}-{m['away_score']} {m['away']}", file=sys.stderr)
+            continue
+        out.append(m)
+    return out
+
+
+def merge_undated_twins(matches: list[dict], label: str) -> list[dict]:
+    """規則3: 同じ向き・同じスコアで「日付なし」と「日付あり」が並んでいたら1試合として扱い、日付ありを残す。"""
+    dated = {_row_key(m) for m in matches if m["date"]}
+    out = []
+    for m in matches:
+        if not m["date"] and _row_key(m) in dated:
+            print(f"[warn] {label}: 日付なしと日付ありの同じ試合を1つにしました: "
+                  f"{m['home']} {m['home_score']}-{m['away_score']} {m['away']}", file=sys.stderr)
+            continue
+        out.append(m)
+    return out
+
+
+def make_match(label: str, home: str, away: str, hs: int, as_: int, d_iso: str | None, note: str = "") -> dict:
+    return {
+        "id": f"{d_iso or 'tbd'}-{slug_for(home)}-vs-{slug_for(away)}",
+        "date": d_iso,
+        "time": "未定",
+        "category": label,
+        "home": home,
+        "away": away,
+        "home_slug": slug_for(home),
+        "away_slug": slug_for(away),
+        "venue": "非公開",
+        "status": "played",
+        "home_score": hs,
+        "away_score": as_,
+        "note": note,
+    }
+
+
+def reconcile_with_news(matches: list[dict], news: list[dict], label: str) -> list[dict]:
+    """突き合わせ: ニュースにだけある試合は足し、日付の無い試合にはニュースの日付を入れる。
+    レポートにだけあってニュースに無い試合は、そのまま残して警告を出す。"""
+    out = list(matches)
+    pool: dict[tuple, list[dict]] = {}
+    for m in out:
+        pool.setdefault(_row_key(m), []).append(m)
+    added = filled = conflicts = 0
+    for n in news:
+        cands = pool.get(_row_key(n), [])
+        if cands:
+            m = cands.pop(0)
+            if not m["date"] and n["date"]:
+                m["date"] = n["date"]
+                m["note"] = ""
+                m["id"] = f"{m['date']}-{m['home_slug']}-vs-{m['away_slug']}"
+                filled += 1
+            m["_news"] = True
+        elif any(m["home"] == n["home"] and m["away"] == n["away"] for m in out):
+            # 同じ向きの同じカードがレポートにあってスコアだけ違う。どちらかの誤記なので、レポート側を残す
+            conflicts += 1
+            theirs = next(m for m in out if m["home"] == n["home"] and m["away"] == n["away"])
+            theirs["_news"] = True
+            print(f"[warn] {label}: 同じカードでレポートと公式ニュースのスコアが違います（レポート側を残します）: "
+                  f"{n['home']} レポート {theirs['home_score']}-{theirs['away_score']} / ニュース "
+                  f"{n['home_score']}-{n['away_score']}", file=sys.stderr)
+        else:
+            nm = make_match(label, n["home"], n["away"], n["home_score"], n["away_score"], n["date"])
+            nm["_news"] = True
+            out.append(nm)
+            added += 1
+            print(f"[info] {label}: 公式ニュースにだけある試合を追加: {n['date']} "
+                  f"{n['home']} {n['home_score']}-{n['away_score']} {n['away']}", file=sys.stderr)
+    only_report = [m for m in out if not m.get("_news")]
+    if news and only_report:
+        for m in only_report:
+            print(f"[warn] {label}: 公式ニュースに無いレポートの試合を残しました: "
+                  f"{m['date']} {m['home']} {m['home_score']}-{m['away_score']} {m['away']}", file=sys.stderr)
+    print(f"  {label}: ニュースから日付補完{filled}件・追加{added}件・スコア食い違い{conflicts}件")
+    return out
+
+
+def finalize_matches(matches: list[dict]) -> list[dict]:
+    """内部用の項目を外し、日付順（日付なしは最後）に並べて id の重複を除く。"""
+    out, seen = [], set()
+    for m in sorted(matches, key=lambda x: (x["date"] is None, x["date"] or "", x["home_slug"])):
+        if m["id"] in seen:
+            continue
+        seen.add(m["id"])
+        out.append({k: v for k, v in m.items() if not k.startswith("_")})
+    return out
+
+
+def missing_legs(matches: list[dict], teams: set[str], rounds: int = 2) -> list[dict]:
+    """全チームが総当たり（rounds 回戦）で当たるはずの組のうち、試合が足りない組。"""
+    count: dict[frozenset, int] = {}
+    for m in matches:
+        k = frozenset((m["home"], m["away"]))
+        count[k] = count.get(k, 0) + 1
+    out = []
+    ordered = sorted(teams)
+    for i, a in enumerate(ordered):
+        for b in ordered[i + 1:]:
+            n = count.get(frozenset((a, b)), 0)
+            if n < rounds:
+                out.append({"home": a, "away": b, "home_slug": slug_for(a), "away_slug": slug_for(b),
+                            "played": n, "expected": rounds})
+    return out
+
+
+def match_redirects(old_matches: list[dict], new_matches: list[dict]) -> dict[str, str]:
+    """前回の試合ページの id のうち今回無くなったものを、同じカード・同じスコアの新しい id に対応づける。"""
+    new_ids = {m["id"] for m in new_matches}
+    by_key = {}
+    for m in new_matches:
+        by_key.setdefault((m["home_slug"], m["away_slug"], m["home_score"], m["away_score"]), m["id"])
+    out = {}
+    for m in old_matches:
+        if m["id"] in new_ids:
+            continue
+        target = by_key.get((m["home_slug"], m["away_slug"], m["home_score"], m["away_score"]))
+        if target and target != m["id"]:
+            out[m["id"]] = target
+    return out
+
+
+# ---------------------------------------------------------------- 取得の本体
 
 def fetch_division(div: int, label: str) -> dict | None:
     try:
@@ -272,6 +673,7 @@ def fetch_division(div: int, label: str) -> dict | None:
     if not urls:
         print(f"  {label}: インデックスページに節へのリンクが見つからない")
         return None
+    urls.sort(key=section_order_key)
     matches: list[dict] = []
     failed: list[str] = []
     for url in urls:
@@ -282,6 +684,8 @@ def fetch_division(div: int, label: str) -> dict | None:
             failed.append(url)
             continue
         ms = parse_section(html, label, url)
+        for m in ms:
+            m["_sec"] = url
         matches.extend(ms)
         sec_name = url.rstrip("/").rsplit("/", 1)[-1]
         print(f"  {label} {sec_name}: 試合{len(ms)}件")
@@ -291,48 +695,98 @@ def fetch_division(div: int, label: str) -> dict | None:
         print(f"::warning::{label}: {len(failed)}/{len(urls)}節の取得に失敗したため"
               f"今回の取得結果は採用せず、リポジトリの既存データを使います", file=sys.stderr)
         return None
-    return {
-        "matches": matches,
-        "standings": compute_standings(matches, slug_for),
-        "teams": build_teams(matches, slug_for),
-        "label": label,
+    return {"report_matches": matches, "label": label}
+
+
+def build_division(div: int, label: str, report_matches: list[dict], news: list[dict],
+                   articles: dict[str, dict]) -> dict:
+    """レポートの試合とニュースの試合を整理して、試合・順位・チーム・注記をまとめる。"""
+    matches = drop_repeated_rows(report_matches, label)
+    matches = drop_unconfirmed_in_section(matches, news, label)
+    matches = merge_undated_twins(matches, label)
+    matches = reconcile_with_news(matches, news, label)
+    matches = finalize_matches(matches)
+    teams = build_teams(matches, slug_for)
+    standings = compute_standings(matches, slug_for)
+    official = official_final_order(articles, div)
+    complete = bool(official)
+    result = {"matches": matches, "standings": standings, "teams": teams, "label": label,
+              "season_complete": complete, "missing_legs": []}
+    if complete:
+        result["missing_legs"] = missing_legs(matches, set(teams))
+        ours = [e["team"] for e in standings["総合"]]
+        if ours == official:
+            print(f"  {label}: 順位は公式ニュースの最終順位と一致（{len(ours)}チーム）")
+        else:
+            diff = [f"{i}位 公式={o} 当サイト={w}" for i, (o, w) in enumerate(zip(official, ours), 1) if o != w]
+            print(f"[warn] {label}: 順位が公式ニュースの最終順位と違います: " + " / ".join(diff), file=sys.stderr)
+    return result
+
+
+def write_division(code: str, d: dict, old_matches: list[dict]) -> None:
+    out_dir = DATA_DIR / code
+    out_dir.mkdir(parents=True, exist_ok=True)
+    meta = {
+        "code": code,
+        "region": "関東",
+        "gender": "男子",
+        "group": "関東大学サッカーリーグ",
+        "league": d["label"],
+        "season_year": CURRENT_SEASON,
+        "source": "関東大学サッカー連盟",
+        "source_url": REPORT_INDEX,
+        "source_updated_at": date.today().isoformat(),
+        "fetched_at": datetime.now().isoformat(timespec="seconds"),
+        "season_complete": d["season_complete"],
+        "missing_legs": d["missing_legs"],
     }
+    # 前回あって今回無い試合ページの id は、同じカードの新しい試合ページへ転送する（記録は積み上げる）
+    redirects_path = out_dir / "redirects.json"
+    try:
+        redirects = json.loads(redirects_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        redirects = {}
+    redirects.update(match_redirects(old_matches, d["matches"]))
+    new_ids = {m["id"] for m in d["matches"]}
+    redirects = {k: v for k, v in redirects.items() if k not in new_ids and v in new_ids}
+    for name, value in (("matches", d["matches"]), ("standings", d["standings"]),
+                        ("teams", d["teams"]), ("meta", meta)):
+        (out_dir / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8")
+    if redirects:
+        redirects_path.write_text(json.dumps(redirects, ensure_ascii=False, indent=1, sort_keys=True),
+                                  encoding="utf-8")
+    elif redirects_path.exists():
+        redirects_path.unlink()
 
 
 def main() -> None:
     ok = 0
+    fetched: dict[int, dict] = {}
     for div, (code, label) in DIVISIONS.items():
         print(f"-- {label} ({code}) --")
         d = fetch_division(div, label)
-        if d is None or not d["matches"]:
+        if d is None or not d["report_matches"]:
             kept = (DATA_DIR / code / "matches.json").exists()
             print(f"::warning::{code}: 取得失敗のため"
                   f"{'既存データを維持' if kept else '既存データなし'}", file=sys.stderr)
             continue
-        out_dir = DATA_DIR / code
-        out_dir.mkdir(parents=True, exist_ok=True)
-        played = sum(1 for m in d["matches"] if m["status"] == "played")
-        meta = {
-            "code": code,
-            "region": "関東",
-            "gender": "男子",
-            "group": "関東大学サッカーリーグ",
-            "league": label,
-            "season_year": CURRENT_SEASON,
-            "source": "関東大学サッカー連盟",
-            "source_url": REPORT_INDEX,
-            "source_updated_at": date.today().isoformat(),
-            "fetched_at": datetime.now().isoformat(timespec="seconds"),
-        }
-        (out_dir / "matches.json").write_text(
-            json.dumps(d["matches"], ensure_ascii=False, indent=1), encoding="utf-8")
-        (out_dir / "standings.json").write_text(
-            json.dumps(d["standings"], ensure_ascii=False, indent=1), encoding="utf-8")
-        (out_dir / "teams.json").write_text(
-            json.dumps(d["teams"], ensure_ascii=False, indent=1), encoding="utf-8")
-        (out_dir / "meta.json").write_text(
-            json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"{code}: {label} 試合{len(d['matches'])}件(結果{played}) チーム{len(d['teams'])}")
+        fetched[div] = d
+    print("-- 公式ニュース（結果）--")
+    articles = fetch_news_articles()
+    teams_by_div = {div: {t for m in d["report_matches"] for t in (m["home"], m["away"])}
+                    for div, d in fetched.items()}
+    news_by_div = news_results_by_division(articles, teams_by_div)
+    for div, d in fetched.items():
+        code, label = DIVISIONS[div]
+        built = build_division(div, label, d["report_matches"], news_by_div.get(div, []), articles)
+        try:
+            old = json.loads((DATA_DIR / code / "matches.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            old = []
+        write_division(code, built, old)
+        played = sum(1 for m in built["matches"] if m["status"] == "played")
+        undated = sum(1 for m in built["matches"] if not m["date"])
+        print(f"{code}: {label} 試合{len(built['matches'])}件(結果{played}・日付なし{undated}) チーム{len(built['teams'])}")
         ok += 1
     print(f"done: {ok}/{len(DIVISIONS)} divisions")
 
