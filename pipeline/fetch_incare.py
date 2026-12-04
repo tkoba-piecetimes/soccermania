@@ -7,6 +7,8 @@ data/tournaments/incare-2026.json に保存する。
 大会ページが読み込んでいる match/schedule.json（試合）と match/fight.json（グループの順位）を使う。
 出場チームの照合には、JUFAの「出場チーム・組合せ決定のお知らせ」ページも1回読む。
 
+女子（インカレ女子）は末尾の build_women / main_women で、同じ形式の公開JSONから data/tournaments/incare-women-2026.json に保存する。
+
 失敗したとき（接続できない・形式が変わった）は、既存のJSONを書き換えずに終了する。
 ページには最後に取得できた内容と、その確認日時（as_of）が表示される。
 """
@@ -243,3 +245,101 @@ def main(now=None):
 
 if __name__ == "__main__":
     main()
+
+
+# ---------------------------------------------------------------- 全日本大学女子サッカー選手権大会（インカレ女子）
+# 公式の公開JSON（match/schedule.json の1本）から、1回戦〜決勝の全試合と出場校を読む。
+# 出場校の地域・枠は、各校の出場資格の説明（例「九州第１代表／福岡」）から取る。
+
+WOMEN_BASE = "https://www.jfa.jp/match/university_womens_2026"
+WOMEN_OUT = Path(__file__).resolve().parent.parent / "data" / "tournaments" / "incare-women-2026.json"
+WOMEN_SOURCES = [
+    {"label": "日本サッカー協会 第35回全日本大学女子サッカー選手権大会 日程・結果",
+     "url": f"{WOMEN_BASE}/schedule_result/"},
+    {"label": "日本サッカー協会 第35回全日本大学女子サッカー選手権大会 大会情報（大会要項）",
+     "url": f"{WOMEN_BASE}/about.html"},
+]
+# 公式の試合区分（全角数字を半角にしたもの）→ (ラウンドid, 表示名)
+WOMEN_ROUNDS = {"1回戦": ("r1", "1回戦"), "2回戦": ("r2", "2回戦"), "準々決勝": ("qf", "準々決勝"),
+                "準決勝": ("sf", "準決勝"), "決勝戦": ("final", "決勝"), "決勝": ("final", "決勝")}
+WOMEN_REGION_ORDER = ["北海道", "東北", "関東", "北信越", "東海", "関西", "中国", "四国", "九州"]
+QUALIFICATION_RE = re.compile(r"^(?P<region>.+?)(?P<slot>第\d+代表|代表)$")
+
+
+def parse_qualification(text):
+    """「九州第1代表／福岡」→ ("九州", "第1代表")。「北海道代表／北海道」→ ("北海道", "代表")。
+    地域名に「地区」は付かない（男子と書き方が違う）。読めなければ全体を地域として返す。"""
+    head = _norm_digits(text).split("／")[0].strip()
+    m = QUALIFICATION_RE.match(head)
+    return (m.group("region"), m.group("slot")) if m else (head, "代表")
+
+
+def build_women(sch, now):
+    """schedule.json（読み込み済みの dict）から大会データを組み立てる。形は男子と同じ。"""
+    competition = sch["matchScheduleList"]
+    raw = competition["matchSchedule"]
+    if not raw:
+        raise ValueError("試合が1件も読めません")
+    known = _team_names([sch])
+    rounds = {}
+    for m in raw:
+        key = _norm_digits(m.get("matchTypeName")).replace(" ", "")
+        if key not in WOMEN_ROUNDS:
+            raise ValueError(f"知らない試合区分です: {m.get('matchTypeName')!r}")
+        rid, name = WOMEN_ROUNDS[key]
+        match = parse_match(m, known)
+        match["stage"] = None   # 1試合制のラウンドは節名を持たない
+        rounds.setdefault(rid, {"id": rid, "name": name, "note": "", "groups": [], "knockout": []})["knockout"].append(match)
+    order = [rid for rid, _ in dict.fromkeys(WOMEN_ROUNDS.values())]
+    rounds_out = [rounds[rid] for rid in order if rid in rounds]
+    for r in rounds_out:
+        r["knockout"].sort(key=lambda x: x["no"] or 0)
+
+    # 出場校（地域・枠）と、最初に出るラウンド
+    entrants, first_round = {}, {}
+    for r in rounds_out:
+        for m in r["knockout"]:
+            for side in ("home", "away"):
+                team, label = m.get(side), m.get(f"{side}_label")
+                if team and label:
+                    entrants.setdefault(team, label)
+                    first_round.setdefault(team, r["name"])
+    ent_out = []
+    for team, label in entrants.items():
+        region, slot = parse_qualification(label)
+        ent_out.append({"team": team, "region": region, "slot": slot, "qualification": label,
+                        "start_round": first_round[team]})
+    ent_out.sort(key=lambda x: (WOMEN_REGION_ORDER.index(x["region"]) if x["region"] in WOMEN_REGION_ORDER else 99,
+                                _int(re.sub(r"\D", "", x["slot"])) or 0))
+    first_name = rounds_out[0]["name"]
+    return {
+        "id": "incare-women-2026",
+        "name": "全日本大学女子サッカー選手権大会",
+        "nickname": "インカレ女子",
+        "full_name": competition.get("competitionName") or "第35回全日本大学女子サッカー選手権大会",
+        "edition": "第35回", "year": 2026, "sport": "Soccer",
+        "organizer": "公益財団法人日本サッカー協会・一般財団法人全日本大学女子サッカー連盟",
+        "as_of": now.isoformat(timespec="seconds"),
+        "sources": WOMEN_SOURCES,
+        "rounds": rounds_out,
+        "entrants": ent_out,
+        "byes": [{"team": e["team"], "skips": first_name, "starts": e["start_round"]}
+                 for e in ent_out if e["start_round"] != first_name],
+        "warnings": [],
+    }
+
+
+def main_women(now=None):
+    if finished(WOMEN_OUT):
+        print("[incare-women] 決勝まで終了済みのため取得を省略")
+        return
+    now = now or datetime.now(JST)
+    try:
+        data = build_women(json.loads(fetch(f"{WOMEN_BASE}/match/schedule.json")), now)
+    except Exception as e:  # 取得・解析の失敗時は既存のJSONを残す
+        print(f"[warn] インカレ女子のデータ取得に失敗。前回の内容を残します: {e}", file=sys.stderr)
+        return
+    WOMEN_OUT.parent.mkdir(parents=True, exist_ok=True)
+    WOMEN_OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    n = sum(len(r["knockout"]) for r in data["rounds"])
+    print(f"[incare-women] {n}試合・出場{len(data['entrants'])}校を保存（確認 {data['as_of']}）")

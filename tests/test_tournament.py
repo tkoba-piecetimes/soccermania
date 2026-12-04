@@ -196,6 +196,125 @@ class JfaParser(unittest.TestCase):
             fetch_incare.parse_standings(fight, {})
 
 
+def women_raw(kind, no, date, time, home, hq, away, aq, venue="J-GREEN堺S1", **score):
+    return {"matchTypeName": kind, "matchNumber": str(no), "matchDate": date, "matchTime": time,
+            "venueFullName": venue, "homeTeamName": home, "homeTeamQualificationDescription": hq,
+            "awayTeamName": away, "awayTeamQualificationDescription": aq,
+            "score": score or {"homeScore": "", "awayScore": ""}}
+
+
+WOMEN_SCHEDULE = {"matchScheduleList": {"competitionName": "第35回全日本大学女子サッカー選手権大会", "matchSchedule": [
+    # 全角数字の区分・出場資格（「第１代表」）と、地域に「地区」が付かない書き方
+    women_raw("１回戦", 1, "2026/12/23", "11:00", "福岡大学", "九州第１代表／福岡", "新潟経営大学", "北信越第２代表／新潟"),
+    women_raw("１回戦", 2, "2026/12/23", "11:00", "札幌大学", "北海道代表／北海道", "四国大学", "四国代表／徳島"),
+    women_raw("２回戦", 9, "2026/12/25", "11:00", "山梨学院大学", "関東第１代表／山梨", "No.1の勝者 ", ""),
+    women_raw("準々決勝", 17, "2026/12/27", "11:00", "No.9の勝者 ", "", "No.10の勝者 ", ""),
+    women_raw("決勝戦", 23, "2027/01/05", "13:00", "No.21の勝者 ", "", "No.22の勝者 ", "", venue="味の素フィールド西が丘"),
+]}}
+
+
+class WomenParser(unittest.TestCase):
+    def build(self):
+        return fetch_incare.build_women(WOMEN_SCHEDULE, datetime(2026, 12, 4, 21, 0, tzinfo=JST))
+
+    def test_rounds_and_matches(self):
+        d = self.build()
+        self.assertEqual([r["name"] for r in d["rounds"]], ["1回戦", "2回戦", "準々決勝", "決勝"])
+        self.assertEqual([r["id"] for r in d["rounds"]], ["r1", "r2", "qf", "final"])
+        r1 = d["rounds"][0]["knockout"]
+        self.assertEqual((r1[0]["home"], r1[0]["away"], r1[0]["date"], r1[0]["time"], r1[0]["venue"]),
+                         ("福岡大学", "新潟経営大学", "2026-12-23", "11:00", "J-GREEN堺S1"))
+        self.assertIsNone(r1[0]["stage"])
+        r2 = d["rounds"][1]["knockout"][0]
+        self.assertEqual((r2["home"], r2["away"], r2["away_label"]), ("山梨学院大学", None, "No.1の勝者"))
+        self.assertEqual(d["rounds"][-1]["knockout"][0]["date"], "2027-01-05")
+
+    def test_entrants_region_slot_and_byes(self):
+        d = self.build()
+        ents = {e["team"]: e for e in d["entrants"]}
+        self.assertEqual((ents["福岡大学"]["region"], ents["福岡大学"]["slot"]), ("九州", "第1代表"))
+        self.assertEqual((ents["札幌大学"]["region"], ents["札幌大学"]["slot"]), ("北海道", "代表"))
+        self.assertEqual(ents["福岡大学"]["qualification"], "九州第1代表／福岡")
+        self.assertEqual(ents["山梨学院大学"]["start_round"], "2回戦")
+        self.assertEqual(d["byes"], [{"team": "山梨学院大学", "skips": "1回戦", "starts": "2回戦"}])
+        self.assertEqual([e["region"] for e in d["entrants"]][:2], ["北海道", "関東"])   # 地域順
+        self.assertEqual(len(d["entrants"]), 5)   # 校名が未確定の枠は出場校に入れない
+
+    def test_organizer_and_sources(self):
+        d = self.build()
+        self.assertEqual(d["organizer"], "公益財団法人日本サッカー協会・一般財団法人全日本大学女子サッカー連盟")
+        self.assertTrue(all(s["url"].startswith("https://www.jfa.jp/match/university_womens_2026/") for s in d["sources"]))
+
+    def test_unknown_round_name_is_an_error(self):
+        bad = {"matchScheduleList": {"competitionName": "x", "matchSchedule": [
+            women_raw("三位決定戦", 1, "2026/12/23", "11:00", "福岡大学", "九州第１代表／福岡", "札幌大学", "北海道代表／北海道")]}}
+        with self.assertRaises(ValueError):
+            fetch_incare.build_women(bad, datetime(2026, 12, 4, tzinfo=JST))
+
+    def test_failure_keeps_previous_file(self):
+        with TemporaryDirectory() as d:
+            out = Path(d) / "incare-women-2026.json"
+            out.write_text('{"keep": true, "rounds": []}', encoding="utf-8")
+            orig_out, orig_fetch = fetch_incare.WOMEN_OUT, fetch_incare.fetch
+            fetch_incare.WOMEN_OUT = out
+            fetch_incare.fetch = lambda *a, **kw: (_ for _ in ()).throw(OSError("接続できません"))
+            try:
+                fetch_incare.main_women()
+            finally:
+                fetch_incare.WOMEN_OUT, fetch_incare.fetch = orig_out, orig_fetch
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["keep"], True)
+
+
+class WomenPage(unittest.TestCase):
+    """女子の大会ページ: ナビに入れない・チーム名にリンクを付けない・男子ページと案内し合う。"""
+
+    def setUp(self):
+        import generate_site as gs
+        self.gs = gs
+        self.saved = (list(gs._tournaments), list(gs._team_pages.items()), list(gs.NAV_ITEMS), gs.SITE, gs._sitemap_paths[:])
+
+    def tearDown(self):
+        gs = self.gs
+        gs._tournaments[:] = self.saved[0]
+        gs._team_pages.clear()
+        gs._team_pages.update(dict(self.saved[1]))
+        gs.NAV_ITEMS[:] = self.saved[2]
+        gs.SITE = self.saved[3]
+        gs._sitemap_paths[:] = self.saved[4]
+
+    def test_page(self):
+        gs = self.gs
+        women = fetch_incare.build_women(WOMEN_SCHEDULE, datetime(2026, 12, 4, 21, 0, tzinfo=JST))
+        men = sample()
+        men["entrants"] = []
+        confs = {c["id"]: c for c in gs.TOURNAMENTS}
+        self.assertIsNone(confs["incare-women-2026"]["nav"])
+        self.assertIs(confs["incare-women-2026"]["team_links"], False)
+        # 男子に同名のチームページがあっても、女子のページはリンクしない
+        gs._team_pages.clear()
+        gs._team_pages["福岡大"] = "kanto-1-2026/clubs/fukuoka/index.html"
+        gs._tournaments[:] = [{"conf": dict(confs["incare-2026"]), "data": men},
+                              {"conf": dict(confs["incare-women-2026"]), "data": women}]
+        nav_before = list(gs.NAV_ITEMS)
+        with TemporaryDirectory() as d:
+            gs.SITE = Path(d)
+            gs._sitemap_paths.clear()
+            gs.build_tournaments([], {"fetched_at": "2026-12-04T21:00:00", "source": "x", "source_url": "https://example.com/"})
+            w = (Path(d) / "incare-women-2026" / "index.html").read_text(encoding="utf-8")
+            m = (Path(d) / "incare-2026" / "index.html").read_text(encoding="utf-8")
+        main = w[w.index("<main>"):w.index("</main>")]
+        self.assertNotIn("kanto-1-2026/clubs", main)
+        self.assertNotIn("当サイトにチームページがある学校はリンクしています", main)
+        self.assertIn("福岡大学", main)
+        self.assertIn('href="../incare-2026/index.html"', main)       # 男子へ1行で案内
+        self.assertIn("男子の大会は", main)
+        self.assertIn('href="../incare-women-2026/index.html"', m)    # 女子へ1行で案内
+        self.assertEqual(nav_before, gs.NAV_ITEMS)
+        note = gs.tournament_note("../")                               # トップ・リーグトップの案内には、ナビのある大会だけ出す
+        self.assertIn("incare-2026/", note)
+        self.assertNotIn("incare-women-2026", note)
+
+
 class FetchFailure(unittest.TestCase):
     def test_failure_keeps_previous_file(self):
         with TemporaryDirectory() as d:

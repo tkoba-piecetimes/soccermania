@@ -467,7 +467,15 @@ NAV_ITEMS = [
 # data/tournaments/<id>.json があれば /<id>/ にページを作り、ナビ・トップ・リーグトップから案内する。
 TOURNAMENTS = [
     {"id": "incare-2026", "nav": "インカレ2026", "guide": "incare-2026-schedule-guide",
-     "title": "全日本大学サッカー選手権大会（インカレ）2026 組み合わせ・日程・結果・出場校"},
+     "title": "全日本大学サッカー選手権大会（インカレ）2026 組み合わせ・日程・結果・出場校",
+     "related": ["インカレ", "全国"],
+     "others": [("incare-women-2026", "女子の大会は", "全日本大学女子サッカー選手権大会（インカレ女子）の組み合わせ・日程・結果", "をご覧ください。")]},
+    # nav が無い大会はグローバルナビ・トップの案内に出さない。team_links が偽の大会は、校名に男子のチームページへのリンクを付けない
+    # （女子の校名が、同名の男子チームのページにつながるのを防ぐ）
+    {"id": "incare-women-2026", "nav": None, "guide": "daigaku-soccer-joshi-bu-shinro-erabikata",
+     "title": "全日本大学女子サッカー選手権大会（インカレ女子）2026 組み合わせ・日程・結果・出場校",
+     "team_links": False, "related": ["女子", "インカレ"],
+     "others": [("incare-2026", "男子の大会は", "全日本大学サッカー選手権大会（インカレ）の組み合わせ・日程・結果", "をご覧ください。")]},
 ]
 _tournaments = []   # 読み込めた大会（main() で設定）。要素: {"conf":..., "data":...}
 _standings_leagues = []   # 順位表ページを持つリーグ（main() で設定）。ほかのリーグの順位表の一覧に使う
@@ -491,7 +499,8 @@ def load_tournaments(leagues):
         if data:
             _tournaments.append({"conf": conf, "data": data})
     for t in _tournaments:
-        NAV_ITEMS.insert(-1, (f'{t["conf"]["id"]}/index.html', t["conf"]["nav"]))
+        if t["conf"].get("nav"):
+            NAV_ITEMS.insert(-1, (f'{t["conf"]["id"]}/index.html', t["conf"]["nav"]))
 
 
 TOURNAMENT_LISTED_DAYS = 14   # 順位表ページの案内は、大会の最終日からこの日数を過ぎたら出さない
@@ -514,7 +523,7 @@ def tournament_note(R, code=None, *, page=None, today=None, position=None):
             return ""
     elif code and f"/{code}/" in related.holdout():
         return ""
-    items = list(_tournaments)
+    items = [t for t in _tournaments if t["conf"].get("nav")]
     if page:
         items = [t for t in items if _tournament_listed(t, today or date.today().isoformat())]
     if not items:
@@ -533,6 +542,8 @@ def build_tournaments(articles, meta):
         canonical = f'{SITE_BASE}{conf["id"]}/'
 
         def link(name):
+            if not conf.get("team_links", True):
+                return None
             key = _team_key(name)
             return R + _team_pages[key] if key in _team_pages else None
 
@@ -549,12 +560,19 @@ def build_tournaments(articles, meta):
                  f'{data["year"]}年度 組み合わせ・日程・結果</h1>')
         body += (f'<p class="lead">{escape(data["full_name"])}。公式サイトで確かめた内容を、'
                  f'{escape(tournament.as_of_jp(data["as_of"]))}時点で掲載しています。</p>')
-        body += tournament.render_sections(data, now, link)
+        sections = tournament.render_sections(data, now, link if conf.get("team_links", True) else None)
+        if not conf.get("team_links", True):   # チームページへのリンクが無い大会では、リンクの案内文を外す
+            sections = sections.replace("当サイトにチームページがある学校はリンクしています。", "")
+        body += sections
         body += gakuchika_data_band("tournament")
         if guide:
             body += (f'<p class="note">大会方式・出場枠・歴代の決勝の結果は'
                      f'<a href="{R}articles/{guide["slug"]}/index.html">{escape(guide["title"])}</a>にまとめています。</p>')
-        body += tournament_related(["インカレ", "全国"], articles, R, body)
+        for other_id, before, text, after in conf.get("others", []):
+            if any(o["conf"]["id"] == other_id for o in _tournaments):
+                body += (f'<p class="note">{escape(before)}<a href="{R}{other_id}/index.html">{escape(text)}</a>'
+                         f'{escape(after)}</p>')
+        body += tournament_related(conf.get("related", ["インカレ", "全国"]), articles, R, body)
         body += tournament.sources_html(data)
         body += contact_cta(R, "tournament")
         tmeta = dict(meta, sources=data["sources"], fetched_at=data["as_of"])

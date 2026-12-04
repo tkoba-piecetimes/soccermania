@@ -23,6 +23,8 @@ def main() -> None:
     fetch_kanto.main()
     print("=== 全国大会（インカレ・jfa.jp 大会ページ）===")
     fetch_incare.main()
+    print("=== 全国大会（インカレ女子・jfa.jp 大会ページ）===")
+    fetch_incare.main_women()
 
 
 if __name__ == "__main__":
