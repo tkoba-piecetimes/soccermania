@@ -11,26 +11,28 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://soccermania.jp/hokushinetsu-2-2026/teams/">
 <meta property="og:site_name" content="サッカーマニア">
+<meta property="og:image" content="https://soccermania.jp/assets/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://soccermania.jp/hokushinetsu-2-2026/teams/">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-WMQZ0KJ7H5"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WMQZ0KJ7H5');</script>
 <link rel="stylesheet" href="../../style.css">
 </head>
-<body>
+<body data-page-type="teams">
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="../../index.html"><span class="brand-tick"></span>サッカーマニア<span class="brand-sub">JAPAN COLLEGE SOCCER</span></a>
-    <nav class="global-nav"><a href="../../index.html">トップ</a><a href="../../contact/index.html">お問い合わせ</a></nav>
+    <a class="brand" href="../../"><span class="brand-tick"></span>サッカーマニア<span class="brand-sub">JAPAN COLLEGE SOCCER</span></a>
+    <nav class="global-nav"><a href="../../">トップ</a><a href="../../incare-2026/">インカレ2026</a><a href="../../contact/">お問い合わせ</a></nav>
   </div>
 </header>
-<div class="league-nav"><div class="league-nav-inner"><span class="league-name">北信越大学サッカーリーグ2部</span><a href="../index.html">リーグトップ</a><a href="../schedule/index.html">日程・結果</a><a href="../standings/index.html">順位表</a><a href="../teams/index.html">チーム</a><a href="../records/index.html">記録室</a></div></div>
+<div class="league-nav"><div class="league-nav-inner"><span class="league-name">北信越大学サッカーリーグ2部</span><a href="../">リーグトップ</a><a href="../schedule/">日程・結果</a><a href="../standings/">順位表</a><a href="../teams/">チーム</a><a href="../records/">記録室</a></div></div>
 <main>
-<h1>チーム一覧</h1><p class="lead">北信越大学サッカーリーグ2部</p><ul class="team-list"><li><a href="../clubs/jouetsukyouiku/index.html">上越教育大</a></li><li><a href="../clubs/shinshuu/index.html">信州大</a></li><li><a href="../clubs/shinshuu/index.html">信州大学</a></li><li><a href="../clubs/toyamakokusai/index.html">富山国際大</a></li><li><a href="../clubs/toyama/index.html">富山大</a></li><li><a href="../clubs/toyama/index.html">富山大学</a></li><li><a href="../clubs/fukui/index.html">福井大</a></li><li><a href="../clubs/fukui/index.html">福井大学</a></li><li><a href="../clubs/fukuikougyou/index.html">福井工業大</a></li><li><a href="../clubs/fukuikougyou/index.html">福井工業大学</a></li><li><a href="../clubs/fukuikenritsu/index.html">福井県立大</a></li><li><a href="../clubs/kanazawakougyou/index.html">金沢工業大</a></li><li><a href="../clubs/kanazawakougyou/index.html">金沢工業大学</a></li><li><a href="../clubs/kanazawaseiryou/index.html">金沢星稜大</a></li><li><a href="../clubs/kanazawaseiryou/index.html">金沢星稜大学</a></li></ul>
+<h1>チーム一覧</h1><p class="lead">北信越大学サッカーリーグ2部</p><ul class="team-list"><li><a href="../clubs/jouetsukyouiku/">上越教育大</a></li><li><a href="../clubs/shinshuu/">信州大</a></li><li><a href="../clubs/shinshuu/">信州大学</a></li><li><a href="../clubs/toyamakokusai/">富山国際大</a></li><li><a href="../clubs/toyama/">富山大</a></li><li><a href="../clubs/toyama/">富山大学</a></li><li><a href="../clubs/fukui/">福井大</a></li><li><a href="../clubs/fukui/">福井大学</a></li><li><a href="../clubs/fukuikougyou/">福井工業大</a></li><li><a href="../clubs/fukuikougyou/">福井工業大学</a></li><li><a href="../clubs/fukuikenritsu/">福井県立大</a></li><li><a href="../clubs/kanazawakougyou/">金沢工業大</a></li><li><a href="../clubs/kanazawakougyou/">金沢工業大学</a></li><li><a href="../clubs/kanazawaseiryou/">金沢星稜大</a></li><li><a href="../clubs/kanazawaseiryou/">金沢星稜大学</a></li></ul>
 </main>
 <footer class="site-footer">
   <div class="footer-inner">
     <p class="footer-brand">サッカーマニア</p>
-    <nav class="footer-nav"><a href="../../index.html">トップ</a><a href="../../contact/index.html">お問い合わせ</a></nav>
+    <nav class="footer-nav"><a href="../../">トップ</a><a href="../../incare-2026/">インカレ2026</a><a href="../../contact/">お問い合わせ</a></nav>
     <p>試合データ出典: <a href="https://hufl.info/league/schedule-div2/">北信越大学サッカー連盟</a>
     （情報更新日: 2026-12-02）</p>
     <p>サッカーマニアは大学サッカーの情報メディアです。掲載の順位・成績の集計値は編集部の集計によるものです。確定情報は各連盟・協会公式の発表をご確認ください。</p>
@@ -62,7 +64,8 @@
           var el = entry.target;
           window.gtag && gtag('event', 'cta_view', {
             cta: el.dataset.cta,
-            position: el.dataset.position || el.dataset.ctaLocation
+            position: el.dataset.position || el.dataset.ctaLocation,
+            page_type: document.body.dataset.pageType
           });
           io.unobserve(el);
         }
@@ -70,6 +73,19 @@
     }, { threshold: 0.5 });
     document.querySelectorAll('[data-cta]').forEach(function (el) { io.observe(el); });
   }
+})();
+</script>
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-position]') : null;
+    if (!a || a.hasAttribute('onclick')) { return; }
+    window.gtag && gtag('event', 'nav_click', {
+      position: a.dataset.position,
+      page_type: document.body.dataset.pageType,
+      link_url: a.getAttribute('href')
+    });
+  }, true);
 })();
 </script>
 </body>
