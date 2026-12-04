@@ -1,0 +1,644 @@
+{
+ "id": "incare-women-2026",
+ "name": "全日本大学女子サッカー選手権大会",
+ "nickname": "インカレ女子",
+ "full_name": "第35回全日本大学女子サッカー選手権大会",
+ "edition": "第35回",
+ "year": 2026,
+ "sport": "Soccer",
+ "organizer": "公益財団法人日本サッカー協会・一般財団法人全日本大学女子サッカー連盟",
+ "as_of": "2026-12-05T06:07:11+09:00",
+ "sources": [
+  {
+   "label": "日本サッカー協会 第35回全日本大学女子サッカー選手権大会 日程・結果",
+   "url": "https://www.jfa.jp/match/university_womens_2026/schedule_result/"
+  },
+  {
+   "label": "日本サッカー協会 第35回全日本大学女子サッカー選手権大会 大会情報（大会要項）",
+   "url": "https://www.jfa.jp/match/university_womens_2026/about.html"
+  }
+ ],
+ "rounds": [
+  {
+   "id": "r1",
+   "name": "1回戦",
+   "note": "",
+   "groups": [],
+   "knockout": [
+    {
+     "no": 1,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-23",
+     "time": "11:00",
+     "venue": "J-GREEN堺S1",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "福岡大学",
+     "home_label": "九州第1代表／福岡",
+     "away": "新潟経営大学",
+     "away_label": "北信越第2代表／新潟"
+    },
+    {
+     "no": 2,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-23",
+     "time": "11:00",
+     "venue": "J-GREEN堺S2",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "八戸学院大学",
+     "home_label": "東北第2代表／青森",
+     "away": "大阪体育大学",
+     "away_label": "関西第4代表／大阪"
+    },
+    {
+     "no": 3,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-23",
+     "time": "14:00",
+     "venue": "J-GREEN堺S2",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "明治国際医療大学",
+     "home_label": "関西第2代表／京都",
+     "away": "周南公立大学",
+     "away_label": "中国第2代表／山口"
+    },
+    {
+     "no": 4,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-23",
+     "time": "14:00",
+     "venue": "J-GREEN堺S1",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "札幌大学",
+     "home_label": "北海道代表／北海道",
+     "away": "中京大学",
+     "away_label": "東海第2代表／愛知"
+    },
+    {
+     "no": 5,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-23",
+     "time": "11:00",
+     "venue": "IFAフットボールセンターAピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "日本体育大学",
+     "home_label": "関東第7代表／神奈川",
+     "away": "日本経済大学",
+     "away_label": "九州第2代表／福岡"
+    },
+    {
+     "no": 6,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-23",
+     "time": "11:00",
+     "venue": "IFAフットボールセンターBピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "吉備国際大学",
+     "home_label": "中国第1代表／岡山",
+     "away": "追手門学院大学",
+     "away_label": "関西第3代表／大阪"
+    },
+    {
+     "no": 7,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-23",
+     "time": "14:00",
+     "venue": "IFAフットボールセンターBピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "四国大学",
+     "home_label": "四国代表／徳島",
+     "away": "新潟医療福祉大学",
+     "away_label": "北信越第1代表／新潟"
+    },
+    {
+     "no": 8,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-23",
+     "time": "14:00",
+     "venue": "IFAフットボールセンターAピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "十文字学園女子大学",
+     "home_label": "関東第8代表／東京",
+     "away": "仙台大学",
+     "away_label": "東北第1代表／宮城"
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "name": "2回戦",
+   "note": "",
+   "groups": [],
+   "knockout": [
+    {
+     "no": 9,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-25",
+     "time": "11:00",
+     "venue": "J-GREEN堺S1",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "山梨学院大学",
+     "home_label": "関東第1代表／山梨",
+     "away": null,
+     "away_label": "No.1の勝者"
+    },
+    {
+     "no": 10,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-25",
+     "time": "11:00",
+     "venue": "J-GREEN堺S2",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.2の勝者",
+     "away": "早稲田大学",
+     "away_label": "関東第5代表／東京"
+    },
+    {
+     "no": 11,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-25",
+     "time": "14:00",
+     "venue": "J-GREEN堺S2",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "国士館大学",
+     "home_label": "関東第6代表／東京",
+     "away": null,
+     "away_label": "No.3の勝者"
+    },
+    {
+     "no": 12,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-25",
+     "time": "14:00",
+     "venue": "J-GREEN堺S1",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.4の勝者",
+     "away": "日本大学",
+     "away_label": "関東第3代表／東京"
+    },
+    {
+     "no": 13,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-25",
+     "time": "11:00",
+     "venue": "IFAフットボールセンターAピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "愛知東邦大学",
+     "home_label": "東海第1代表／愛知",
+     "away": null,
+     "away_label": "No.5の勝者"
+    },
+    {
+     "no": 14,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-25",
+     "time": "11:00",
+     "venue": "IFAフットボールセンターBピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.6の勝者",
+     "away": "神奈川大学",
+     "away_label": "関東第4代表／神奈川"
+    },
+    {
+     "no": 15,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-25",
+     "time": "14:00",
+     "venue": "IFAフットボールセンターBピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": "帝塚山学院大学",
+     "home_label": "関西第1代表／大阪",
+     "away": null,
+     "away_label": "No.7の勝者"
+    },
+    {
+     "no": 16,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-25",
+     "time": "14:00",
+     "venue": "IFAフットボールセンターAピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.8の勝者",
+     "away": "東洋大学",
+     "away_label": "関東第2代表／埼玉"
+    }
+   ]
+  },
+  {
+   "id": "qf",
+   "name": "準々決勝",
+   "note": "",
+   "groups": [],
+   "knockout": [
+    {
+     "no": 17,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-27",
+     "time": "11:00",
+     "venue": "J-GREEN堺S1",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.9の勝者",
+     "away": null,
+     "away_label": "No.10の勝者"
+    },
+    {
+     "no": 18,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-27",
+     "time": "14:00",
+     "venue": "J-GREEN堺S1",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.11の勝者",
+     "away": null,
+     "away_label": "No.12の勝者"
+    },
+    {
+     "no": 19,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-27",
+     "time": "11:00",
+     "venue": "IFAフットボールセンターAピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.13の勝者",
+     "away": null,
+     "away_label": "No.14の勝者"
+    },
+    {
+     "no": 20,
+     "stage": null,
+     "group": null,
+     "date": "2026-12-27",
+     "time": "14:00",
+     "venue": "IFAフットボールセンターAピッチ",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.15の勝者",
+     "away": null,
+     "away_label": "No.16の勝者"
+    }
+   ]
+  },
+  {
+   "id": "sf",
+   "name": "準決勝",
+   "note": "",
+   "groups": [],
+   "knockout": [
+    {
+     "no": 21,
+     "stage": null,
+     "group": null,
+     "date": "2027-01-03",
+     "time": "11:00",
+     "venue": "味の素フィールド西が丘",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.17の勝者",
+     "away": null,
+     "away_label": "No.18の勝者"
+    },
+    {
+     "no": 22,
+     "stage": null,
+     "group": null,
+     "date": "2027-01-03",
+     "time": "14:00",
+     "venue": "味の素フィールド西が丘",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.19の勝者",
+     "away": null,
+     "away_label": "No.20の勝者"
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "name": "決勝",
+   "note": "",
+   "groups": [],
+   "knockout": [
+    {
+     "no": 23,
+     "stage": null,
+     "group": null,
+     "date": "2027-01-05",
+     "time": "13:00",
+     "venue": "味の素フィールド西が丘",
+     "home_score": null,
+     "away_score": null,
+     "extra_time": false,
+     "pk": null,
+     "home": null,
+     "home_label": "No.21の勝者",
+     "away": null,
+     "away_label": "No.22の勝者"
+    }
+   ]
+  }
+ ],
+ "entrants": [
+  {
+   "team": "札幌大学",
+   "region": "北海道",
+   "slot": "代表",
+   "qualification": "北海道代表／北海道",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "仙台大学",
+   "region": "東北",
+   "slot": "第1代表",
+   "qualification": "東北第1代表／宮城",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "八戸学院大学",
+   "region": "東北",
+   "slot": "第2代表",
+   "qualification": "東北第2代表／青森",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "山梨学院大学",
+   "region": "関東",
+   "slot": "第1代表",
+   "qualification": "関東第1代表／山梨",
+   "start_round": "2回戦"
+  },
+  {
+   "team": "東洋大学",
+   "region": "関東",
+   "slot": "第2代表",
+   "qualification": "関東第2代表／埼玉",
+   "start_round": "2回戦"
+  },
+  {
+   "team": "日本大学",
+   "region": "関東",
+   "slot": "第3代表",
+   "qualification": "関東第3代表／東京",
+   "start_round": "2回戦"
+  },
+  {
+   "team": "神奈川大学",
+   "region": "関東",
+   "slot": "第4代表",
+   "qualification": "関東第4代表／神奈川",
+   "start_round": "2回戦"
+  },
+  {
+   "team": "早稲田大学",
+   "region": "関東",
+   "slot": "第5代表",
+   "qualification": "関東第5代表／東京",
+   "start_round": "2回戦"
+  },
+  {
+   "team": "国士館大学",
+   "region": "関東",
+   "slot": "第6代表",
+   "qualification": "関東第6代表／東京",
+   "start_round": "2回戦"
+  },
+  {
+   "team": "日本体育大学",
+   "region": "関東",
+   "slot": "第7代表",
+   "qualification": "関東第7代表／神奈川",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "十文字学園女子大学",
+   "region": "関東",
+   "slot": "第8代表",
+   "qualification": "関東第8代表／東京",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "新潟医療福祉大学",
+   "region": "北信越",
+   "slot": "第1代表",
+   "qualification": "北信越第1代表／新潟",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "新潟経営大学",
+   "region": "北信越",
+   "slot": "第2代表",
+   "qualification": "北信越第2代表／新潟",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "愛知東邦大学",
+   "region": "東海",
+   "slot": "第1代表",
+   "qualification": "東海第1代表／愛知",
+   "start_round": "2回戦"
+  },
+  {
+   "team": "中京大学",
+   "region": "東海",
+   "slot": "第2代表",
+   "qualification": "東海第2代表／愛知",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "帝塚山学院大学",
+   "region": "関西",
+   "slot": "第1代表",
+   "qualification": "関西第1代表／大阪",
+   "start_round": "2回戦"
+  },
+  {
+   "team": "明治国際医療大学",
+   "region": "関西",
+   "slot": "第2代表",
+   "qualification": "関西第2代表／京都",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "追手門学院大学",
+   "region": "関西",
+   "slot": "第3代表",
+   "qualification": "関西第3代表／大阪",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "大阪体育大学",
+   "region": "関西",
+   "slot": "第4代表",
+   "qualification": "関西第4代表／大阪",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "吉備国際大学",
+   "region": "中国",
+   "slot": "第1代表",
+   "qualification": "中国第1代表／岡山",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "周南公立大学",
+   "region": "中国",
+   "slot": "第2代表",
+   "qualification": "中国第2代表／山口",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "四国大学",
+   "region": "四国",
+   "slot": "代表",
+   "qualification": "四国代表／徳島",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "福岡大学",
+   "region": "九州",
+   "slot": "第1代表",
+   "qualification": "九州第1代表／福岡",
+   "start_round": "1回戦"
+  },
+  {
+   "team": "日本経済大学",
+   "region": "九州",
+   "slot": "第2代表",
+   "qualification": "九州第2代表／福岡",
+   "start_round": "1回戦"
+  }
+ ],
+ "byes": [
+  {
+   "team": "山梨学院大学",
+   "skips": "1回戦",
+   "starts": "2回戦"
+  },
+  {
+   "team": "東洋大学",
+   "skips": "1回戦",
+   "starts": "2回戦"
+  },
+  {
+   "team": "日本大学",
+   "skips": "1回戦",
+   "starts": "2回戦"
+  },
+  {
+   "team": "神奈川大学",
+   "skips": "1回戦",
+   "starts": "2回戦"
+  },
+  {
+   "team": "早稲田大学",
+   "skips": "1回戦",
+   "starts": "2回戦"
+  },
+  {
+   "team": "国士館大学",
+   "skips": "1回戦",
+   "starts": "2回戦"
+  },
+  {
+   "team": "愛知東邦大学",
+   "skips": "1回戦",
+   "starts": "2回戦"
+  },
+  {
+   "team": "帝塚山学院大学",
+   "skips": "1回戦",
+   "starts": "2回戦"
+  }
+ ],
+ "warnings": []
+}

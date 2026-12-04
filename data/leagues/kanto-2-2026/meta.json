@@ -8,5 +8,16 @@
  "source": "関東大学サッカー連盟",
  "source_url": "https://www.jufa-kanto.jp/2026_league_report/",
  "source_updated_at": "2026-12-04",
- "fetched_at": "2026-12-04T12:25:14"
+ "fetched_at": "2026-12-04T21:06:41",
+ "season_complete": true,
+ "missing_legs": [
+  {
+   "home": "流通経済大学",
+   "away": "立教大学",
+   "home_slug": "ryutsu-keizai",
+   "away_slug": "rikkyo",
+   "played": 1,
+   "expected": 2
+  }
+ ]
 }
