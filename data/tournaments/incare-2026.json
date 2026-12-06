@@ -7,7 +7,7 @@
  "year": 2026,
  "sport": "Soccer",
  "organizer": "日本サッカー協会・全日本大学サッカー連盟",
- "as_of": "2026-12-06T16:25:16+09:00",
+ "as_of": "2026-12-06T18:25:05+09:00",
  "sources": [
   {
    "label": "日本サッカー協会 第75回全日本大学サッカー選手権大会 日程・結果",
@@ -947,9 +947,9 @@
        "no": 49,
        "stage": "第3節",
        "group": "Bグループ",
-       "date": "2026-12-06",
-       "time": "11:00",
-       "venue": "ジェイリーススタジアム",
+       "date": "2026-12-07",
+       "time": "12:00",
+       "venue": "佐伯市総合運動公園佐伯中央病院陸上競技場",
        "home_score": null,
        "away_score": null,
        "extra_time": false,
@@ -963,9 +963,9 @@
        "no": 53,
        "stage": "第3節",
        "group": "Bグループ",
-       "date": "2026-12-06",
-       "time": "14:00",
-       "venue": "ジェイリーススタジアム",
+       "date": "2026-12-07",
+       "time": "18:00",
+       "venue": "国士舘大学楓の杜キャンパスサッカー場",
        "home_score": null,
        "away_score": null,
        "extra_time": false,
@@ -1344,8 +1344,8 @@
      "away_score": null,
      "extra_time": false,
      "pk": null,
-     "home": null,
-     "home_label": "Aグループ1位",
+     "home": "明治大学",
+     "home_label": "関東地区第8代表",
      "away": null,
      "away_label": "Bグループ2位"
     },
@@ -1360,10 +1360,10 @@
      "away_score": null,
      "extra_time": false,
      "pk": null,
-     "home": null,
-     "home_label": "Dグループ1位",
-     "away": null,
-     "away_label": "Cグループ2位"
+     "home": "早稲田大学",
+     "home_label": "関東地区第9代表",
+     "away": "流通経済大学",
+     "away_label": "関東地区第3代表"
     },
     {
      "no": 58,
@@ -1376,10 +1376,10 @@
      "away_score": null,
      "extra_time": false,
      "pk": null,
-     "home": null,
-     "home_label": "Cグループ1位",
-     "away": null,
-     "away_label": "Aグループ2位"
+     "home": "中央大学",
+     "home_label": "関東地区第5代表",
+     "away": "関西学院大学",
+     "away_label": "関西地区第2代表"
     },
     {
      "no": 59,
@@ -1394,8 +1394,8 @@
      "pk": null,
      "home": null,
      "home_label": "Bグループ1位",
-     "away": null,
-     "away_label": "Dグループ2位"
+     "away": "東洋大学",
+     "away_label": "関東地区第4代表"
     },
     {
      "no": 60,
