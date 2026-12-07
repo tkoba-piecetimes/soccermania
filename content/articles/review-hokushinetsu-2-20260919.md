@@ -31,6 +31,8 @@ cta: sponsor
 | 8 | [上越教育大](../../hokushinetsu-2-2026/clubs/jouetsukyouiku/index.html) | 4 | -34 |
 | 9 | [福井県立大](../../hokushinetsu-2-2026/clubs/fukuikenritsu/index.html) | 0 | -91 |
 
+秋の次の節にあたる試合結果と順位は、[北信越大学サッカーリーグ2部 10月3日～4日の試合結果と順位表](https://soccermania.jp/articles/review-hokushinetsu-2-20261003/)で確認できます。<!-- index-lane-link -->
+
 ## 出典
 
 - [北信越大学サッカー連盟](https://hufl.info/league/schedule-div2/)

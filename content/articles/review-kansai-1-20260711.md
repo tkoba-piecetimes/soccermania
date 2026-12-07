@@ -38,6 +38,8 @@ cta: sponsor
 
 秋の関西1部の動きは、[関西学生サッカーリーグ1部 10月3日～4日の結果まとめ](https://soccermania.jp/articles/review-kansai-1-20261003/)で続きを確認できます。<!-- index-lane-link -->
 
+シーズン終盤にあたる10月10日～11日の節の動きは、[関西学生サッカーリーグ1部 10月10日～11日の試合結果と順位表](https://soccermania.jp/articles/review-kansai-1-20261010/)でも確認できます。<!-- index-lane-link -->
+
 ## 出典
 
 - [関西学生サッカー連盟](https://www.jufa-kansai.jp/)

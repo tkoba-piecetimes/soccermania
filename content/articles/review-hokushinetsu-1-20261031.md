@@ -32,6 +32,8 @@ cta: sponsor
 
 1か月前の10月3日の順位との違いは、[北信越大学サッカーリーグ1部 10月3日の結果まとめ](https://soccermania.jp/articles/review-hokushinetsu-1-20261003/)と見比べると分かります。<!-- index-lane-link -->
 
+3週間前の順位は、[北信越大学サッカーリーグ1部 10月10日～11日の試合結果と順位表](https://soccermania.jp/articles/review-hokushinetsu-1-20261010/)で確認できます。<!-- index-lane-link -->
+
 ## 出典
 
 - [北信越大学サッカー連盟](https://hufl.info/league/schedule-div1/)

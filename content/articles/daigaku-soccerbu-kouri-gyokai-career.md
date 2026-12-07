@@ -44,7 +44,7 @@ cta: career
 
 ### 小売業界以外も含めて比較検討する
 
-体育会での強みが活かせる業界は小売業界だけに限りません。[体育会サッカー部出身者に向いている仕事とは？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gyokai-erabikata/)や、同じく現場での対人経験が活きる[大学サッカー部出身者は営業職に向いているか](https://soccermania.jp/articles/daigaku-soccerbu-eigyoushoku-career/)もあわせて確認し、業界・企業の選択肢を広げながら比較検討することをおすすめします。
+体育会での強みが活かせる業界は小売業界だけに限りません。[体育会サッカー部出身者に向いている仕事とは？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gyokai-erabikata/)や、同じく現場での対人経験が活きる[大学サッカー部出身者は営業職に向いているか](https://soccermania.jp/articles/daigaku-soccerbu-eigyoushoku-career/)もあわせて確認し、業界・企業の選択肢を広げながら比較検討することをおすすめします。法人営業や技術営業を軸にした進路を考えるなら、[メーカー業界で活かせるサッカー部の経験とキャリアの築き方](https://soccermania.jp/articles/daigaku-soccerbu-maker-gyokai-career/)も比較材料になります。<!-- index-lane-link -->
 
 ## まとめ
 
