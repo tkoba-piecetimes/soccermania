@@ -7,7 +7,7 @@
  "year": 2026,
  "sport": "Soccer",
  "organizer": "日本サッカー協会・全日本大学サッカー連盟",
- "as_of": "2026-12-07T11:34:16+09:00",
+ "as_of": "2026-12-07T21:25:13+09:00",
  "sources": [
   {
    "label": "日本サッカー協会 第75回全日本大学サッカー選手権大会 日程・結果",
@@ -950,8 +950,8 @@
        "date": "2026-12-07",
        "time": "12:00",
        "venue": "佐伯市総合運動公園佐伯中央病院陸上競技場",
-       "home_score": null,
-       "away_score": null,
+       "home_score": 3,
+       "away_score": 0,
        "extra_time": false,
        "pk": null,
        "home": "常葉大学",
@@ -966,8 +966,8 @@
        "date": "2026-12-07",
        "time": "18:00",
        "venue": "国士舘大学楓の杜キャンパスサッカー場",
-       "home_score": null,
-       "away_score": null,
+       "home_score": 3,
+       "away_score": 2,
        "extra_time": false,
        "pk": null,
        "home": "日本大学",
@@ -980,50 +980,50 @@
       {
        "rank": 1,
        "team": "日本大学",
-       "points": 6,
-       "played": 2,
-       "won": 2,
+       "points": 9,
+       "played": 3,
+       "won": 3,
        "drawn": 0,
        "lost": 0,
-       "gf": 7,
-       "ga": 3,
-       "gd": 4
+       "gf": 10,
+       "ga": 5,
+       "gd": 5
       },
       {
        "rank": 2,
        "team": "常葉大学",
-       "points": 3,
-       "played": 2,
-       "won": 1,
+       "points": 6,
+       "played": 3,
+       "won": 2,
        "drawn": 0,
        "lost": 1,
-       "gf": 7,
+       "gf": 10,
        "ga": 4,
-       "gd": 3
+       "gd": 6
       },
       {
        "rank": 3,
-       "team": "日本文理大学",
+       "team": "法政大学",
        "points": 1,
-       "played": 2,
+       "played": 3,
        "won": 0,
        "drawn": 1,
-       "lost": 1,
-       "gf": 2,
-       "ga": 5,
-       "gd": -3
+       "lost": 2,
+       "gf": 4,
+       "ga": 9,
+       "gd": -5
       },
       {
        "rank": 4,
-       "team": "法政大学",
+       "team": "日本文理大学",
        "points": 1,
-       "played": 2,
+       "played": 3,
        "won": 0,
        "drawn": 1,
-       "lost": 1,
+       "lost": 2,
        "gf": 2,
-       "ga": 6,
-       "gd": -4
+       "ga": 8,
+       "gd": -6
       }
      ]
     },
