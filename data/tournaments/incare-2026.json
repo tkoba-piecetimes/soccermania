@@ -7,7 +7,7 @@
  "year": 2026,
  "sport": "Soccer",
  "organizer": "日本サッカー協会・全日本大学サッカー連盟",
- "as_of": "2026-12-08T06:19:26+09:00",
+ "as_of": "2026-12-08T11:23:58+09:00",
  "sources": [
   {
    "label": "日本サッカー協会 第75回全日本大学サッカー選手権大会 日程・結果",
@@ -1346,8 +1346,8 @@
      "pk": null,
      "home": "明治大学",
      "home_label": "関東地区第8代表",
-     "away": null,
-     "away_label": "Bグループ2位"
+     "away": "常葉大学",
+     "away_label": "東海地区第2代表"
     },
     {
      "no": 57,
@@ -1392,8 +1392,8 @@
      "away_score": null,
      "extra_time": false,
      "pk": null,
-     "home": null,
-     "home_label": "Bグループ1位",
+     "home": "日本大学",
+     "home_label": "関東地区第2代表",
      "away": "東洋大学",
      "away_label": "関東地区第4代表"
     },
