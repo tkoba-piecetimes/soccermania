@@ -44,7 +44,7 @@ cta: shukatsu
 - **チームに早めに共有する**：インターン参加による練習の欠席・遅刻が見込まれる場合は、早い段階で監督やキャプテンに伝えておく
 - **1日単位で成果を持ち帰る意識を持つ**：単日プログラムでも、業界研究や自己分析に使える情報を必ずメモに残しておく
 
-体育会サッカー部の経験を活かした自己PRの整理は[大学サッカー部の経験でガクチカ・自己PRを書くコツ](https://soccermania.jp/articles/daigaku-soccerbu-gakuchika-jikopr-kakikata/)、インターン先を選ぶ前提となる考え方は[体育会サッカー部出身者に向いている仕事とは？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gyokai-erabikata/)でも詳しく解説しています。
+体育会サッカー部の経験を活かした自己PRの整理は[大学サッカー部の経験でガクチカ・自己PRを書くコツ](https://soccermania.jp/articles/daigaku-soccerbu-gakuchika-jikopr-kakikata/)、インターン先を選ぶ前提となる考え方は[体育会サッカー部出身者に向いている仕事とは？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gyokai-erabikata/)でも詳しく解説しています。インターン選考で課されることもあるグループディスカッションの進め方は、[大学サッカー部員の就活GD対策](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gd-taisaku/)で整理しています。
 
 ## 就活支援サービスを頼るという選択肢
 

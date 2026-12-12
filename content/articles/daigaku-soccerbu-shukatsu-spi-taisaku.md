@@ -57,7 +57,7 @@ SPIの受検方式は主に次の4種類があり、どの方式で受けるか�
 
 部内に就活を意識している同期がいれば、対策の進み具合を共有し合うのも一つの方法です。一人で黙々と進めるよりも、期限を意識しやすくなり、モチベーションの維持にもつながります。
 
-SPI対策と並行して進めるべき自己分析のやり方は[大学サッカー部の経験で「就活の軸」を見つける自己分析のやり方](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-jikobunseki-jiku/)、企業研究・求人情報の集め方は[大学サッカー部員の就活、企業研究・求人情報はどう集める？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-jouhou-shuushuu/)でも詳しく解説しています。
+SPI対策と並行して進めるべき自己分析のやり方は[大学サッカー部の経験で「就活の軸」を見つける自己分析のやり方](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-jikobunseki-jiku/)、企業研究・求人情報の集め方は[大学サッカー部員の就活、企業研究・求人情報はどう集める？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-jouhou-shuushuu/)でも詳しく解説しています。適性検査の次の段階で課されることがあるグループディスカッションの準備は、[大学サッカー部員の就活GD対策](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gd-taisaku/)を参考にしてください。
 
 ## 一人で対策を進めるのが不安なときは
 

@@ -75,7 +75,7 @@ cta: shukatsu
 
 自分では気づきにくい強みや、面接での伝え方のクセは、第三者からのフィードバックで整理しやすくなることがあります。体育会学生向けの就活支援サービス「[ツナカレ](https://shukatsu.tunakare.jp/)」では、体育会出身の学生に向けて面接対策の相談ができますので、一人で対策に行き詰まったときの選択肢の一つとして検討してみてください。
 
-面接の機会そのものは、インターン選考から始まることもあります。練習や試合と重なる時期の動き方は、[大学サッカー部員の就活インターンはいつから？部活と両立するスケジュールと選び方](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-intern-ryoritsu/)で整理しています。<!-- index-lane-link -->
+面接の機会そのものは、インターン選考から始まることもあります。練習や試合と重なる時期の動き方は、[大学サッカー部員の就活インターンはいつから？部活と両立するスケジュールと選び方](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-intern-ryoritsu/)で整理しています。<!-- index-lane-link --> 面接と同じく早い段階で課されやすいグループディスカッションの進め方は、[大学サッカー部員の就活GD対策](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gd-taisaku/)で解説しています。
 
 ## まとめ
 
