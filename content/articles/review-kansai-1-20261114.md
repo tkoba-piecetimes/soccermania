@@ -36,6 +36,8 @@ cta: sponsor
 | 11 | [甲南大学](../../kansai-1-2026/clubs/konan/index.html) | 21 | -7 |
 | 12 | [大阪商業大学](../../kansai-1-2026/clubs/osaka-shogyo/index.html) | 9 | -44 |
 
+約1か月前の順位との違いは、[関西学生サッカーリーグ1部 10月17日の試合結果と順位表](https://soccermania.jp/articles/review-kansai-1-20261017/)と見比べると分かります。<!-- index-lane-link -->
+
 ## 出典
 
 - [関西学生サッカー連盟](https://www.jufa-kansai.jp/)

@@ -29,6 +29,8 @@ cta: sponsor
 | 7 | [東北工業大学](../../tohoku-1-2026/clubs/tohoku-kogyo/index.html) | 10 | -53 |
 | 8 | [ノースアジア大学](../../tohoku-1-2026/clubs/north-asia/index.html) | 0 | -107 |
 
+2週間前の10月17日時点の順位（首位は富士大学）は、[東北地区大学サッカーリーグ1部 10月17日の試合結果と順位表](https://soccermania.jp/articles/review-tohoku-1-20261017/)で確認できます。<!-- index-lane-link -->
+
 順位の動きをさかのぼるには、[東北地区大学サッカーリーグ1部 10月10日の結果まとめ](https://soccermania.jp/articles/review-tohoku-1-20261010/)もあわせてご覧ください。<!-- index-lane-link -->
 
 ## 出典

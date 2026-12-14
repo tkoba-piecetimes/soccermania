@@ -33,6 +33,8 @@ cta: sponsor
 
 秋の次の節にあたる試合結果と順位は、[北信越大学サッカーリーグ2部 10月3日～4日の試合結果と順位表](https://soccermania.jp/articles/review-hokushinetsu-2-20261003/)で確認できます。<!-- index-lane-link -->
 
+さらに後の10月17日の試合結果と順位は、[北信越大学サッカーリーグ2部 10月17日の試合結果と順位表](https://soccermania.jp/articles/review-hokushinetsu-2-20261017/)で確認できます。<!-- index-lane-link -->
+
 ## 出典
 
 - [北信越大学サッカー連盟](https://hufl.info/league/schedule-div2/)
