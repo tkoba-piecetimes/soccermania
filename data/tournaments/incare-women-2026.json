@@ -7,7 +7,7 @@
  "year": 2026,
  "sport": "Soccer",
  "organizer": "公益財団法人日本サッカー協会・一般財団法人全日本大学女子サッカー連盟",
- "as_of": "2026-12-15T06:20:00+09:00",
+ "as_of": "2026-12-15T19:13:35+09:00",
  "sources": [
   {
    "label": "日本サッカー協会 第35回全日本大学女子サッカー選手権大会 日程・結果",
@@ -204,7 +204,7 @@
      "away_score": null,
      "extra_time": false,
      "pk": null,
-     "home": "国士館大学",
+     "home": "国士舘大学",
      "home_label": "関東第6代表／東京",
      "away": null,
      "away_label": "No.3の勝者"
@@ -486,7 +486,7 @@
    "start_round": "2回戦"
   },
   {
-   "team": "国士館大学",
+   "team": "国士舘大学",
    "region": "関東",
    "slot": "第6代表",
    "qualification": "関東第6代表／東京",
@@ -625,7 +625,7 @@
    "starts": "2回戦"
   },
   {
-   "team": "国士館大学",
+   "team": "国士舘大学",
    "skips": "1回戦",
    "starts": "2回戦"
   },
