@@ -655,6 +655,7 @@ def page(rel, title, body, meta, *, path="", desc="", extra_head="", og_type="we
     <p>試合データ出典: {src_html}
     （情報更新日: {escape(meta['fetched_at'][:10])}）</p>
     <p>サッカーマニアは大学サッカーの情報メディアです。掲載の順位・成績の集計値は編集部の集計によるものです。確定情報は各連盟・協会公式の発表をご確認ください。</p>
+    <p>運営：株式会社PieceTimes</p>
   </div>
 </footer>
 {sticky}
