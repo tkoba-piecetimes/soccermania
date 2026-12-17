@@ -39,6 +39,7 @@ cta: listing
 
 - [大学サッカー部の合宿費用と資金の考え方](https://soccermania.jp/articles/daigaku-soccerbu-gasshuku-hiyou-shikin/)
 - [大学サッカー部のユニフォーム・用具費用](https://soccermania.jp/articles/daigaku-soccerbu-uniform-yougu-hiyou/)
+- [大学サッカー部のチーム備品費（ボール・ビブスの購入と資金のやりくり）](https://soccermania.jp/articles/daigaku-soccerbu-bihin-kounyuu-hiyou/)<!-- index-lane-link -->
 
 ## なぜ大学によって費用に差が出るのか
 

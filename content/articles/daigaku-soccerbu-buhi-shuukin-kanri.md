@@ -22,7 +22,8 @@ cta: listing
 
 ### 部費以外にも管理すべきお金が多い
 
-大学サッカー部では部費のほかに、[遠征費](https://soccermania.jp/articles/daigaku-soccerbu-ensei-hiyou-shikin/)や[合宿費](https://soccermania.jp/articles/daigaku-soccerbu-gasshuku-hiyou-shikin/)、ユニフォーム代、[後援会・OB会からの寄付](https://soccermania.jp/articles/daigaku-soccerbu-koenkai-obkai-shikin/)など、複数の種類のお金が別々のタイミングで動きます。どの資金がどの用途のものか整理されていないと、決算のときに使途が不明確になりやすく、OB会や保護者への説明にも困ってしまいます。
+大学サッカー部では部費のほかに、[遠征費](https://soccermania.jp/articles/daigaku-soccerbu-ensei-hiyou-shikin/)や[合宿費](https://soccermania.jp/articles/daigaku-soccerbu-gasshuku-hiyou-shikin/)、ユニフォーム代、[後援会・OB会からの寄付](https://soccermania.jp/articles/daigaku-soccerbu-koenkai-obkai-shikin/)など、複数の種類のお金が別々のタイミングで動きます。ボールやビブスといったチーム備品の購入費も、部費から出すのか別枠で扱うのかを決めておく必要があり、[大学サッカー部のチーム備品費](https://soccermania.jp/articles/daigaku-soccerbu-bihin-kounyuu-hiyou/)の記事が参考になります。<!-- index-lane-link -->
+どの資金がどの用途のものか整理されていないと、決算のときに使途が不明確になりやすく、OB会や保護者への説明にも困ってしまいます。
 
 ## 大学の体育会規約にみる予算・決算・監査の仕組み
 
