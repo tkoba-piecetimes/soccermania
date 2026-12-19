@@ -7,7 +7,7 @@
  "year": 2026,
  "sport": "Soccer",
  "organizer": "日本サッカー協会・全日本大学サッカー連盟",
- "as_of": "2026-12-19T09:30:01+09:00",
+ "as_of": "2026-12-19T22:26:40+09:00",
  "sources": [
   {
    "label": "日本サッカー協会 第75回全日本大学サッカー選手権大会 日程・結果",
@@ -1436,8 +1436,8 @@
      "date": "2026-12-19",
      "time": "12:00",
      "venue": "駒沢オリンピック公園総合運動場陸上競技場",
-     "home_score": null,
-     "away_score": null,
+     "home_score": 3,
+     "away_score": 0,
      "extra_time": false,
      "pk": null,
      "home": "明治大学",
