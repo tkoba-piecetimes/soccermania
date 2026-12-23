@@ -36,6 +36,8 @@ cta: sponsor
 | 11 | [大阪産業大学](../../kansai-2-2026/clubs/oosakasangyou/index.html) | 14 | -32 |
 | 12 | [京都先端科学大学](../../kansai-2-2026/clubs/kyoutosentankagaku/index.html) | 12 | -38 |
 
+1部の11月初めの試合結果と順位は、[関西学生サッカーリーグ1部 11月3日の結果まとめ](https://soccermania.jp/articles/review-kansai-1-20261103/)にまとめています。<!-- index-lane-link -->
+
 ## 出典
 
 - [関西学生サッカー連盟](https://www.jufa-kansai.jp/)

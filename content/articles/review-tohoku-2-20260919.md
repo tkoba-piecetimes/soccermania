@@ -37,6 +37,8 @@ cta: sponsor
 | 12 | [八戸工業大学](../../tohoku-2-2026/clubs/hachinohekougyou/index.html) | 3 | -29 |
 | 13 | [福島大学](../../tohoku-2-2026/clubs/fukushima/index.html) | 1 | -7 |
 
+この時点からの順位の変化は、[東北地区大学サッカーリーグ2部 10月31日～11月3日の試合結果と順位表](https://soccermania.jp/articles/review-tohoku-2-20261031/)と見比べると分かります。<!-- index-lane-link -->
+
 ## 出典
 
 - [東北サッカー協会](https://www.jfa.jp/match_47fa/102_tohoku/2026_university/div2/thfa/schedule.html)

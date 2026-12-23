@@ -33,6 +33,8 @@ cta: sponsor
 
 順位の動きをさかのぼるには、[東北地区大学サッカーリーグ1部 10月10日の結果まとめ](https://soccermania.jp/articles/review-tohoku-1-20261010/)もあわせてご覧ください。<!-- index-lane-link -->
 
+この後の1部の動きは、[東北地区大学サッカーリーグ1部 11月7日の試合結果と順位表](https://soccermania.jp/articles/review-tohoku-1-20261107/)で確認できます。<!-- index-lane-link -->
+
 ## 出典
 
 - [東北サッカー協会](https://www.jfa.jp/match_47fa/102_tohoku/2026_university/div1/thfa/schedule.html)

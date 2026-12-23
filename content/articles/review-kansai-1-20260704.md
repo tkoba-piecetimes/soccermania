@@ -38,6 +38,8 @@ cta: sponsor
 
 秋の終盤戦で順位がどう変わったかは、[関西学生サッカーリーグ1部 10月10日～11日の結果まとめ](https://soccermania.jp/articles/review-kansai-1-20261010/)で見比べられます。<!-- index-lane-link -->
 
+シーズン後半に入ってからの1部の動きは、[関西学生サッカーリーグ1部 11月3日の結果まとめ](https://soccermania.jp/articles/review-kansai-1-20261103/)で確認できます。<!-- index-lane-link -->
+
 ## 出典
 
 - [関西学生サッカー連盟](https://www.jufa-kansai.jp/)
