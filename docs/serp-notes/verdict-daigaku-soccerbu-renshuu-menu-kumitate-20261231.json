@@ -1,0 +1,17 @@
+{
+  "id": "cmy6ow2on00hnjs08vydk2d0y",
+  "slug": "daigaku-soccerbu-renshuu-menu-kumitate",
+  "date": "2026-12-31",
+  "factors": [
+    {"factor": "検索意図の一致", "layer": "article", "finding": "上位はJFA等の公的PDF・論文。組み立ての枠組みを解説する自記事は意図に一致", "action": "変更なし"},
+    {"factor": "タイトル・スニペット(CTR)", "layer": "article", "finding": "CTR4.5%で同帯3.45%を上回る", "action": "タイトル・descriptionは変更しない"},
+    {"factor": "網羅性・情報量", "layer": "article", "finding": "上位のJFA資料・大学論文が扱う年間計画から週間へ落とし込む視点が無い", "action": "『週の前に年間の全体像を見ておく』H3を追加（JFA guideline_0409.pdfの確認できた範囲のみ）"},
+    {"factor": "独自性(E-E-A-T)", "layer": "article", "finding": "自サイトの試合間隔集計・公開予定表の読み取りは上位に無い一次情報で強み", "action": "変更なし"},
+    {"factor": "構成・読みやすさ", "layer": "article", "finding": "H2『暑い時期・寒い時期』に寒い時期の本文が無く、見出しが本文の主張を超えている", "action": "H2を『暑い時期のメニュー調整』に、手順5の『暑さ・寒さ』を『暑さ』に修正"},
+    {"factor": "内部リンク・トピック構造", "layer": "media", "finding": "練習量・学生コーチ・ケガ予防記事とクラスタを形成しているが、親記事（練習カテゴリのハブ）が無い", "action": "練習系記事のハブ設計を媒体バックログへ"},
+    {"factor": "ドメイン評価・被リンク", "layer": "media", "finding": "上位はjfa.jp・ac.jp等の公的ドメインが占める", "action": "記事単体では対応不可。学生コーチ向け資料配布などを媒体戦略で検討"},
+    {"factor": "技術・表示", "layer": "media", "finding": "記事側の問題は確認されず", "action": "対応なし"},
+    {"factor": "CV", "layer": "media", "finding": "学生コーチ・幹部層が読者でsponsor CTAとの距離がある", "action": "CTA種別の見直しを媒体側で検討"}
+  ],
+  "summary": "意図一致・CTR良好のため大きくは変えず、年間計画からの落とし込みの節を追加し、本文と合っていなかった見出しを修正した。残る順位差は公的ドメインが上位を占めることによるもので媒体側対応。"
+}
