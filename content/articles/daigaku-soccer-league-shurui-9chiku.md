@@ -63,7 +63,7 @@ cta: sponsor
 
 出典：[関西学生サッカー連盟 関西学生リーグ2026](https://www.jufa-kansai.jp/taikai/2026-kansai/)
 
-詳しい構成は[関西学生サッカーリーグの仕組み](https://soccermania.jp/articles/kansai-university-soccer-league-system/)で確認できます。
+詳しい構成は[関西学生サッカーリーグの仕組み](https://soccermania.jp/articles/kansai-university-soccer-league-system/)で確認できます。1部の節ごとの結果と順位の動きは、[関西学生サッカーリーグ1部 11月7日の結果まとめ](https://soccermania.jp/articles/review-kansai-1-20261107/)のような試合結果の記事で追えます。<!-- index-lane-link -->
 
 ### 東北・北信越は1部・2部の2部制
 
