@@ -44,6 +44,8 @@ JR東日本カップ2026 第100回関東大学サッカーリーグ戦2部の第
 
 1節前の順位表は、[関東大学サッカーリーグ戦2部 第18節の試合結果と順位表](https://soccermania.jp/articles/review-kanto-2-sec18/)でも確認できます。<!-- index-lane-link -->
 
+2節後の順位表は、[関東大学サッカーリーグ戦2部 第21節の結果まとめ](https://soccermania.jp/articles/review-kanto-2-sec21/)で確認できます。<!-- index-lane-link -->
+
 ## 出典
 
 - [関東大学サッカー連盟](https://www.jufa-kanto.jp/)

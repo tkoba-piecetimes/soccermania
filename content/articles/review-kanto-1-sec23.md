@@ -36,6 +36,8 @@ JR東日本カップ2026 第100回関東大学サッカーリーグ戦1部の第
 | 11 | [東海大学](../../kanto-1-2026/clubs/tokai/index.html) | 20 | -11 |
 | 12 | [駒澤大学](../../kanto-1-2026/clubs/komazawa/index.html) | 19 | -14 |
 
+2節前の順位の動きは、[関東大学サッカーリーグ戦1部 第21節の結果まとめ](https://soccermania.jp/articles/review-kanto-1-sec21/)で確認できます。<!-- index-lane-link -->
+
 ## 出典
 
 - [関東大学サッカー連盟](https://www.jufa-kanto.jp/)

@@ -36,6 +36,8 @@ JR東日本カップ2026 第100回関東大学サッカーリーグ戦2部の第
 | 11 | [立教大学](../../kanto-2-2026/clubs/rikkyo/index.html) | 24 | -6 |
 | 12 | [専修大学](../../kanto-2-2026/clubs/senshu/index.html) | 16 | -14 |
 
+3節前の順位表は、[関東大学サッカーリーグ戦2部 第22節の結果まとめ](https://soccermania.jp/articles/review-kanto-2-sec22/)で見比べられます。<!-- index-lane-link -->
+
 ## 出典
 
 - [関東大学サッカー連盟](https://www.jufa-kanto.jp/)
