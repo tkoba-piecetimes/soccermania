@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """3地域（関西・東北・北信越）の取得スクリプトで共有するヘルパー。"""
+import json
+import os
 import sys
 import time
 import urllib.error
@@ -24,6 +26,31 @@ def fetch(url: str, retries: int = 2, encoding: str = "utf-8") -> str:
                 raise
             print(f"[warn] fetch failed ({e}), retrying in {10 * (attempt + 1)}s...", file=sys.stderr)
             time.sleep(10 * (attempt + 1))
+
+
+def report_failure(title: str, message: str) -> None:
+    """取り込みの失敗を標準エラー・Actions の注意・ジョブの要約に出す。"""
+    msg = " ".join(message.split())
+    print(f"[warn] {msg}", file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::error title={title}::" + msg.replace("%", "%25"))
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(f"### {title}\n\n{msg}\n")
+
+
+def shrink_reason(out_dir, matches: list[dict]) -> str | None:
+    """前回の半分未満なら理由を返す。前回が無ければ比べない（リーグコードに年度が入るので、新年度は前回なし）。"""
+    try:
+        old = json.loads((out_dir / "matches.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    scored = lambda ms: sum(1 for m in ms if m.get("home_score") is not None)
+    for label, before, after in (("試合", len(old), len(matches)), ("結果", scored(old), scored(matches))):
+        if after * 2 < before:
+            return f"{label}が{before}件から{after}件に減りました"
+    return None
 
 
 def match_date_iso(month: int, day: int, season_start_year: int) -> str | None:

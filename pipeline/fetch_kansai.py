@@ -16,7 +16,7 @@ import urllib.error
 from datetime import date, datetime
 from pathlib import Path
 
-from common import fetch, match_date_iso, build_teams
+from common import fetch, match_date_iso, build_teams, shrink_reason
 from team_slugs import slug_for
 
 BASE = "https://www.jufa-kansai.jp"
@@ -172,7 +172,8 @@ def fetch_division(bu: int, label: str, year: int = CURRENT_SEASON) -> dict | No
     }
 
 
-def main() -> None:
+def main() -> list[str]:
+    failures: list[str] = []
     ok = 0
     for bu, (code, label) in DIVISIONS.items():
         print(f"-- {label} ({code}) --")
@@ -181,8 +182,14 @@ def main() -> None:
             kept = (DATA_DIR / code / "matches.json").exists()
             print(f"::warning::{code}: 取得失敗のため"
                   f"{'既存データを維持' if kept else '既存データなし'}", file=sys.stderr)
+            if kept:
+                failures.append(f"{code}: 取得できないか0件")
             continue
         out_dir = DATA_DIR / code
+        reason = shrink_reason(out_dir, d["matches"])
+        if reason:
+            failures.append(f"{code}: {reason}")
+            continue
         out_dir.mkdir(parents=True, exist_ok=True)
         if not d["standings"].get("総合"):
             # 順位表が0件のときは、既存の順位表があれば空で上書きせず引き継ぐ
@@ -218,6 +225,7 @@ def main() -> None:
               f"チーム{len(d['teams'])} 順位表{len(d['standings'].get('総合', []))}件")
         ok += 1
     print(f"done: {ok}/{len(DIVISIONS)} divisions")
+    return failures
 
 
 if __name__ == "__main__":

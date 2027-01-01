@@ -76,7 +76,7 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from common import fetch, compute_standings, build_teams
+from common import fetch, compute_standings, build_teams, shrink_reason
 from team_slugs import slug_for
 
 BASE = "https://www.jufa-kanto.jp"
@@ -759,7 +759,8 @@ def write_division(code: str, d: dict, old_matches: list[dict]) -> None:
         redirects_path.unlink()
 
 
-def main() -> None:
+def main() -> list[str]:
+    failures: list[str] = []
     ok = 0
     fetched: dict[int, dict] = {}
     for div, (code, label) in DIVISIONS.items():
@@ -769,6 +770,8 @@ def main() -> None:
             kept = (DATA_DIR / code / "matches.json").exists()
             print(f"::warning::{code}: 取得失敗のため"
                   f"{'既存データを維持' if kept else '既存データなし'}", file=sys.stderr)
+            if kept:
+                failures.append(f"{code}: 取得できないか0件")
             continue
         fetched[div] = d
     print("-- 公式ニュース（結果）--")
@@ -783,12 +786,17 @@ def main() -> None:
             old = json.loads((DATA_DIR / code / "matches.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             old = []
+        reason = shrink_reason(DATA_DIR / code, built["matches"])
+        if reason:
+            failures.append(f"{code}: {reason}")
+            continue
         write_division(code, built, old)
         played = sum(1 for m in built["matches"] if m["status"] == "played")
         undated = sum(1 for m in built["matches"] if not m["date"])
         print(f"{code}: {label} 試合{len(built['matches'])}件(結果{played}・日付なし{undated}) チーム{len(built['teams'])}")
         ok += 1
     print(f"done: {ok}/{len(DIVISIONS)} divisions")
+    return failures
 
 
 if __name__ == "__main__":

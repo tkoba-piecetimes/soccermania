@@ -9,7 +9,8 @@ data/tournaments/incare-2026.json に保存する。
 
 女子（インカレ女子）は末尾の build_women / main_women で、同じ形式の公開JSONから data/tournaments/incare-women-2026.json に保存する。
 
-失敗したとき（接続できない・形式が変わった）は、既存のJSONを書き換えずに終了する。
+失敗したとき（接続できない・形式が変わった・結果が前回より減った）は、既存のJSONを書き換えずに終了し、
+呼び出し元（fetch_all.py）に失敗の理由を返す。
 ページには最後に取得できた内容と、その確認日時（as_of）が表示される。
 """
 import json
@@ -224,6 +225,20 @@ def finished(path):
         return False
 
 
+def check_not_regressed(path, data):
+    """前回より、対戦が決まった試合か結果のある試合が減っていれば ValueError（項目名が変わっても例外にならないため）。"""
+    if not path.exists():
+        return
+    old = json.loads(path.read_text(encoding="utf-8"))
+    for label, key in (("対戦が決まった試合", "home"), ("結果のある試合", "home_score")):
+        before, after = (sum(1 for r in d.get("rounds", [])
+                             for ms in [r["knockout"]] + [g["matches"] for g in r["groups"]]
+                             for m in ms if m.get(key) not in (None, ""))
+                         for d in (old, data))
+        if after < before:
+            raise ValueError(f"{label}が{before}件から{after}件に減りました")
+
+
 def main(now=None):
     if finished(OUT):
         print("[incare] 決勝まで終了済みのため取得を省略")
@@ -231,9 +246,9 @@ def main(now=None):
     now = now or datetime.now(JST)
     try:
         data = build(now)
+        check_not_regressed(OUT, data)
     except Exception as e:  # 取得・解析の失敗時は既存のJSONを残す
-        print(f"[warn] インカレのデータ取得に失敗。前回の内容を残します: {e}", file=sys.stderr)
-        return
+        return f"インカレ: {e}"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     n = sum(len(g["matches"]) for r in data["rounds"] for g in r["groups"]) + \
@@ -244,7 +259,7 @@ def main(now=None):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
 
 
 # ---------------------------------------------------------------- 全日本大学女子サッカー選手権大会（インカレ女子）
@@ -336,9 +351,9 @@ def main_women(now=None):
     now = now or datetime.now(JST)
     try:
         data = build_women(json.loads(fetch(f"{WOMEN_BASE}/match/schedule.json")), now)
+        check_not_regressed(WOMEN_OUT, data)
     except Exception as e:  # 取得・解析の失敗時は既存のJSONを残す
-        print(f"[warn] インカレ女子のデータ取得に失敗。前回の内容を残します: {e}", file=sys.stderr)
-        return
+        return f"インカレ女子: {e}"
     WOMEN_OUT.parent.mkdir(parents=True, exist_ok=True)
     WOMEN_OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     n = sum(len(r["knockout"]) for r in data["rounds"])

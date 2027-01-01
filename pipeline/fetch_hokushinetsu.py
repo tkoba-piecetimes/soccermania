@@ -15,7 +15,7 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
-from common import fetch, match_date_iso, compute_standings, build_teams
+from common import fetch, match_date_iso, compute_standings, build_teams, shrink_reason
 from team_slugs import slug_for
 
 BASE = "https://hufl.info"
@@ -97,15 +97,22 @@ def fetch_division(path: str, label: str, year: int = CURRENT_SEASON) -> dict | 
     }
 
 
-def main() -> None:
+def main() -> list[str]:
+    failures: list[str] = []
     ok = 0
     for div, (code, label, path) in DIVISIONS.items():
         print(f"-- {label} ({code}) --")
         d = fetch_division(path, label)
         if d is None:
             print(f"{code}: データなし（取得失敗の可能性）")
+            if (DATA_DIR / code / "matches.json").exists():
+                failures.append(f"{code}: 取得できないか0件")
             continue
         out_dir = DATA_DIR / code
+        reason = shrink_reason(out_dir, d["matches"])
+        if reason:
+            failures.append(f"{code}: {reason}")
+            continue
         out_dir.mkdir(parents=True, exist_ok=True)
         played = sum(1 for m in d["matches"] if m["status"] == "played")
         meta = {
@@ -131,6 +138,7 @@ def main() -> None:
         print(f"{code}: {label} 試合{len(d['matches'])}件(結果{played}) チーム{len(d['teams'])}")
         ok += 1
     print(f"done: {ok}/{len(DIVISIONS)} divisions")
+    return failures
 
 
 if __name__ == "__main__":
