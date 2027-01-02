@@ -16,7 +16,7 @@ cta: listing
 
 ### スパイク・シューズ
 
-スパイクは価格帯の幅が大きく、入門モデルで5,000〜8,000円、中級モデルで1万〜1万5,000円、上位モデルになると1万8,000円以上が相場です。人工芝用・土用のグラウンドを両方使う大学部活では、用途に合わせて複数足そろえる部員も少なくありません。選び方の具体的なコツは、[人工芝・土の両対応で選ぶサッカースパイクの選び方](https://soccermania.jp/articles/daigaku-soccerbu-spike-erabikata/)で解説しています。<!-- index-lane-link -->
+スパイクは価格帯の幅が大きく、入門モデルで5,000〜8,000円、中級モデルで1万〜1万5,000円、上位モデルになると1万8,000円以上が相場です。人工芝用・土用のグラウンドを両方使う大学部活では、用途に合わせて複数足そろえる部員も少なくありません。選び方の具体的なコツは、[人工芝・土の両対応で選ぶサッカースパイクの選び方](https://soccermania.jp/articles/daigaku-soccerbu-spike-erabikata/)で解説しています。素材の違いで迷う場合は、[天然皮革と人工皮革の違いと大学部員の選び方](https://soccermania.jp/articles/daigaku-soccerbu-spike-upper-sozai-tennen-jinkou/)も目安になります。<!-- index-lane-link -->
 
 ### そのほかの用具
 

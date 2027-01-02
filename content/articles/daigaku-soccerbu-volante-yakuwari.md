@@ -89,7 +89,7 @@ Jリーグ公式サイトの解説では、柴崎岳選手の例として、正�
 
 ## 他のポジションとの関係を整理する
 
-ボランチを理解するうえでは、隣り合うポジションの役割も合わせて押さえておくと効果的です。センターバックの役割と求められる能力は[センターバックに求められる能力の記事](https://soccermania.jp/articles/daigaku-soccerbu-centerback-nouryoku/)で、各ポジションの全体像と向いている特徴は[ポジション適性・特徴の記事](https://soccermania.jp/articles/daigaku-soccerbu-position-tekisei-tokucho/)で整理しています。たとえばセンターバックの声かけによってボランチの立ち位置が決まる場面もあれば、ボランチの配球によってセンターバックの持ち上がりが生きる場面もあります。隣の選手との連係を意識することが、ボランチとしての評価にもつながりやすくなります。
+ボランチを理解するうえでは、隣り合うポジションの役割も合わせて押さえておくと効果的です。センターバックの役割と求められる能力は[センターバックに求められる能力の記事](https://soccermania.jp/articles/daigaku-soccerbu-centerback-nouryoku/)で、各ポジションの全体像と向いている特徴は[ポジション適性・特徴の記事](https://soccermania.jp/articles/daigaku-soccerbu-position-tekisei-tokucho/)で整理しています。たとえばセンターバックの声かけによってボランチの立ち位置が決まる場面もあれば、ボランチの配球によってセンターバックの持ち上がりが生きる場面もあります。隣の選手との連係を意識することが、ボランチとしての評価にもつながりやすくなります。前線の選手へ配球する場面が多いポジションなので、受け手となるフォワードの動きを知りたいときは、[サッカーのフォワードに求められる役割と能力](https://soccermania.jp/articles/daigaku-soccerbu-forward-yakuwari-nouryoku/)も読んでおくと、どこへ出せば生きるのかを考えやすくなります。<!-- index-lane-link -->
 
 ## コンバートを打診されたときに確認したいこと
 

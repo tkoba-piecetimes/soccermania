@@ -38,6 +38,8 @@ JR東日本カップ2026 第100回関東大学サッカーリーグ戦2部の第
 
 3節前の順位表は、[関東大学サッカーリーグ戦2部 第22節の結果まとめ](https://soccermania.jp/articles/review-kanto-2-sec22/)で見比べられます。<!-- index-lane-link -->
 
+終盤の入れ替わりを追うなら、2節前の[第23節の結果まとめ](https://soccermania.jp/articles/review-kanto-2-sec23/)で、節ごとの順位の動きを比べられます。<!-- index-lane-link -->
+
 ## 出典
 
 - [関東大学サッカー連盟](https://www.jufa-kanto.jp/)

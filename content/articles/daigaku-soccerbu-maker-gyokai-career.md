@@ -54,7 +54,7 @@ cta: career
 
 ### 自己分析と業界比較を並行して進める
 
-メーカー業界を選択肢に入れる場合も、部活動の経験を漠然と語るのではなく、どのような場面でどんな力を発揮してきたかを言語化しておくことが重要です。[大学サッカー部の経験でガクチカ・自己PRを書くコツ](https://soccermania.jp/articles/daigaku-soccerbu-gakuchika-jikopr-kakikata/)や[体育会サッカー部出身者に向いている仕事とは？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gyokai-erabikata/)もあわせて確認し、メーカー以外の業界とも比較しながら自分に合った進路を見極めていきましょう。
+メーカー業界を選択肢に入れる場合も、部活動の経験を漠然と語るのではなく、どのような場面でどんな力を発揮してきたかを言語化しておくことが重要です。[大学サッカー部の経験でガクチカ・自己PRを書くコツ](https://soccermania.jp/articles/daigaku-soccerbu-gakuchika-jikopr-kakikata/)や[体育会サッカー部出身者に向いている仕事とは？](https://soccermania.jp/articles/daigaku-soccerbu-shukatsu-gyokai-erabikata/)もあわせて確認し、メーカー以外の業界とも比較しながら自分に合った進路を見極めていきましょう。ものづくり以外で営業やプランナー職を考えるなら、[サッカー部出身者は広告業界に向いている？](https://soccermania.jp/articles/daigaku-soccerbu-koukoku-gyokai-career/)で広告会社の職種と評価されやすい点を確認できます。<!-- index-lane-link -->
 
 ## まとめ
 

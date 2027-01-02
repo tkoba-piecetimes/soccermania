@@ -50,7 +50,7 @@ J-CASTニュースの報道によれば、企業が体育会出身の学生を�
 
 ### 体育会出身という属性だけに頼らない自己分析
 
-コンサル業界の選考では、部活動の経験を「体力がある」「根性がある」といった抽象的な言葉で終わらせず、どのような場面でどう考え、どう行動したかを具体的に語れることが重要です。[大学サッカー部の経験でガクチカ・自己PRを書くコツ](https://soccermania.jp/articles/daigaku-soccerbu-gakuchika-jikopr-kakikata/)を参考に、経験を言語化しておくと選考の各段階で役立ちます。
+コンサル業界の選考では、部活動の経験を「体力がある」「根性がある」といった抽象的な言葉で終わらせず、どのような場面でどう考え、どう行動したかを具体的に語れることが重要です。[大学サッカー部の経験でガクチカ・自己PRを書くコツ](https://soccermania.jp/articles/daigaku-soccerbu-gakuchika-jikopr-kakikata/)を参考に、経験を言語化しておくと選考の各段階で役立ちます。コンサル以外の選択肢も見比べたい場合は、提案や調整の力が活きる[大学サッカー部出身者が広告業界で評価されるポイントとキャリアの築き方](https://soccermania.jp/articles/daigaku-soccerbu-koukoku-gyokai-career/)も参考になります。<!-- index-lane-link -->
 
 ## まとめ
 

@@ -107,7 +107,7 @@ cta: sponsor
 | 前のサイドハーフ・ウイング | 外と内の役割分担 | 相手が外に張るときは自分が内側、内に入るときは自分が外側を使う |
 | ゴールキーパー | 背後のスペースの管理 | 相手のロングボールに対して、誰が処理するか |
 
-同じサイドで組むサイドハーフの側から見た役割は[サイドハーフの役割の記事](https://soccermania.jp/articles/daigaku-soccerbu-sidehalf-yakuwari/)で整理しているので、外と内の分担を考えるときに併せて読むと、相手の立場が分かりやすくなります。
+同じサイドで組むサイドハーフの側から見た役割は[サイドハーフの役割の記事](https://soccermania.jp/articles/daigaku-soccerbu-sidehalf-yakuwari/)で整理しているので、外と内の分担を考えるときに併せて読むと、相手の立場が分かりやすくなります。クロスの送り先となる前線の選手の動きは、[大学サッカーのフォワードの役割と能力](https://soccermania.jp/articles/daigaku-soccerbu-forward-yakuwari-nouryoku/)で整理しているので、上がるタイミングを考える際の参考になります。<!-- index-lane-link -->
 
 それぞれの連係は、練習の中で声をかけ合って作っていくものです。試合に出ているメンバーだけでなく、控えの選手も、同じ位置の先輩の動き方を観察しておくと、出番が来たときにスムーズに入りやすくなります。ポジションごとの特徴を全体像で知りたい場合は、[ポジション適性・特徴の記事](https://soccermania.jp/articles/daigaku-soccerbu-position-tekisei-tokucho/)も参考になります。
 
